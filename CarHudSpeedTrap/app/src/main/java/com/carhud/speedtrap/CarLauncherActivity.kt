@@ -33,6 +33,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.pm.PackageInfoCompat
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -157,6 +158,8 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var btnBindFacebook: Button
     private lateinit var btnSetDefaultHome: Button
     private lateinit var btnOpenConsole: Button
+    private lateinit var tvLauncherVersion: TextView
+    private lateinit var tvSettingsVersion: TextView
 
     private val clockTicker = object : Runnable {
         override fun run() {
@@ -193,6 +196,7 @@ class CarLauncherActivity : AppCompatActivity() {
         setupListeners()
         applyTheme()
         applySpeedTrapLayoutMode()
+        updateVersionLabels()
         refreshTileSubtitles()
         updateClock()
         updateWifiUi()
@@ -311,6 +315,8 @@ class CarLauncherActivity : AppCompatActivity() {
         btnBindFacebook = findViewById(R.id.btn_bind_facebook)
         btnSetDefaultHome = findViewById(R.id.btn_set_default_home)
         btnOpenConsole = findViewById(R.id.btn_open_console)
+        tvLauncherVersion = findViewById(R.id.tv_launcher_version)
+        tvSettingsVersion = findViewById(R.id.tv_settings_version)
     }
 
     private fun setupListeners() {
@@ -585,9 +591,24 @@ class CarLauncherActivity : AppCompatActivity() {
         }
         btnSetDefaultHome.setBackgroundResource(tileFeaturedBg)
         btnSetDefaultHome.setTextColor(textPrimary)
+        tvLauncherVersion.setTextColor(textTertiary)
+        tvSettingsVersion.setTextColor(textTertiary)
 
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+    }
+
+    private fun updateVersionLabels() {
+        try {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            val versionName = info.versionName ?: "2.0.0"
+            val buildCode = PackageInfoCompat.getLongVersionCode(info)
+            tvLauncherVersion.text = "v$versionName"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
+        } catch (_: Exception) {
+            tvLauncherVersion.text = "v2.0.0"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.0.0"
+        }
     }
 
     private fun dp(value: Int): Int {
