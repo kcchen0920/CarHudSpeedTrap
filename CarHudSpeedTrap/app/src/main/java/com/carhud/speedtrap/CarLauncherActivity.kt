@@ -42,6 +42,7 @@ class CarLauncherActivity : AppCompatActivity() {
     companion object {
         private const val PREF_NAME = "carhud_prefs"
         private const val KEY_DAY_MODE = "launcher_day_mode"
+        private const val KEY_SPEEDTRAP_HORIZONTAL = "launcher_speedtrap_horizontal"
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -50,6 +51,7 @@ class CarLauncherActivity : AppCompatActivity() {
 
     private var isDayMode = false
     private var isSpeedTrapEnabled = true
+    private var isSpeedTrapHorizontal = true
     private var cachedApps: List<LaunchableApp> = emptyList()
     private var drawerAdapter: AppDrawerAdapter? = null
 
@@ -76,11 +78,19 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvClockDate: TextView
 
     private lateinit var cardSpeedTrap: LinearLayout
+    private lateinit var paneSpeedometer: LinearLayout
+    private lateinit var paneSpeedTrapControls: LinearLayout
+    private lateinit var spacerSpeedTrapControls: View
+    private lateinit var rowSpeedTrapButtons: LinearLayout
+    private lateinit var btnSwitchSpeedTrapLayout: ImageButton
+    private lateinit var dividerSpeedTrapInner: View
     private lateinit var ivSpeedTrapIcon: ImageView
     private lateinit var tvSpeedTrapTitle: TextView
+    private lateinit var tvSpeedTrapBadge: TextView
     private lateinit var tvSpeedTrapSpeed: TextView
-    private lateinit var btnToggleSpeedTrap: FrameLayout
-    private lateinit var speedTrapToggleThumb: View
+    private lateinit var tvSpeedTrapUnit: TextView
+    private lateinit var btnToggleSpeedTrap: Button
+    private lateinit var btnOpenSpeedTrapApp: Button
     private lateinit var tvSpeedTrapStatus: TextView
 
     private lateinit var tvMediaLabel: TextView
@@ -138,6 +148,9 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvSetThemeLabel: TextView
     private lateinit var tvSetThemeSub: TextView
     private lateinit var btnSetToggleTheme: Button
+    private lateinit var tvSetLayoutLabel: TextView
+    private lateinit var tvSetLayoutSub: TextView
+    private lateinit var btnSetToggleLayout: Button
     private lateinit var tvSetBindingHeader: TextView
     private lateinit var btnBindAa: Button
     private lateinit var btnBindMap: Button
@@ -177,9 +190,11 @@ class CarLauncherActivity : AppCompatActivity() {
         val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         isDayMode = prefs.getBoolean(KEY_DAY_MODE, false)
         isSpeedTrapEnabled = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
+        isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, true)
 
         setupListeners()
         applyTheme()
+        applySpeedTrapLayoutMode()
         refreshTileSubtitles()
         updateClock()
         updateWifiUi()
@@ -219,11 +234,19 @@ class CarLauncherActivity : AppCompatActivity() {
         tvClockDate = findViewById(R.id.tv_clock_date)
 
         cardSpeedTrap = findViewById(R.id.card_speedtrap)
+        paneSpeedometer = findViewById(R.id.pane_speedometer)
+        paneSpeedTrapControls = findViewById(R.id.pane_speedtrap_controls)
+        spacerSpeedTrapControls = findViewById(R.id.spacer_speedtrap_controls)
+        rowSpeedTrapButtons = findViewById(R.id.row_speedtrap_buttons)
+        btnSwitchSpeedTrapLayout = findViewById(R.id.btn_switch_speedtrap_layout)
+        dividerSpeedTrapInner = findViewById(R.id.divider_speedtrap_inner)
         ivSpeedTrapIcon = findViewById(R.id.iv_speedtrap_icon)
         tvSpeedTrapTitle = findViewById(R.id.tv_speedtrap_title)
+        tvSpeedTrapBadge = findViewById(R.id.tv_speedtrap_badge)
         tvSpeedTrapSpeed = findViewById(R.id.tv_speedtrap_speed)
+        tvSpeedTrapUnit = findViewById(R.id.tv_speedtrap_unit)
         btnToggleSpeedTrap = findViewById(R.id.btn_toggle_speedtrap)
-        speedTrapToggleThumb = findViewById(R.id.speedtrap_toggle_thumb)
+        btnOpenSpeedTrapApp = findViewById(R.id.btn_open_speedtrap_app)
         tvSpeedTrapStatus = findViewById(R.id.tv_speedtrap_status)
 
         tvMediaLabel = findViewById(R.id.tv_media_label)
@@ -281,6 +304,9 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetThemeLabel = findViewById(R.id.tv_set_theme_label)
         tvSetThemeSub = findViewById(R.id.tv_set_theme_sub)
         btnSetToggleTheme = findViewById(R.id.btn_set_toggle_theme)
+        tvSetLayoutLabel = findViewById(R.id.tv_set_layout_label)
+        tvSetLayoutSub = findViewById(R.id.tv_set_layout_sub)
+        btnSetToggleLayout = findViewById(R.id.btn_set_toggle_layout)
         tvSetBindingHeader = findViewById(R.id.tv_set_binding_header)
         btnBindAa = findViewById(R.id.btn_bind_aa)
         btnBindMap = findViewById(R.id.btn_bind_map)
@@ -301,9 +327,11 @@ class CarLauncherActivity : AppCompatActivity() {
         railDrawer.setOnClickListener { toggleOverlay(overlayDrawer) }
         railSettings.setOnClickListener { toggleOverlay(overlaySettings) }
 
-        // Independent SpeedTrap Card & Quick Toggle
+        // Independent Side-by-Side / Stacked SpeedTrap & GPS Speedometer Controls
         btnToggleSpeedTrap.setOnClickListener { toggleSpeedTrapModule() }
-        cardSpeedTrap.setOnClickListener { onSpeedTrapCardClicked() }
+        btnOpenSpeedTrapApp.setOnClickListener { onSpeedTrapCardClicked() }
+        paneSpeedometer.setOnClickListener { onSpeedTrapCardClicked() }
+        btnSwitchSpeedTrapLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
 
         // Media strip controls
         btnMediaPrev.setOnClickListener { LauncherAppHelper.dispatchMediaKey(this, KeyEvent.KEYCODE_MEDIA_PREVIOUS) }
@@ -346,6 +374,7 @@ class CarLauncherActivity : AppCompatActivity() {
 
         // Settings overlay controls
         btnSetToggleTheme.setOnClickListener { toggleDayNightMode() }
+        btnSetToggleLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
         btnBindAa.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_AA, "Android Auto") }
         btnBindMap.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_MAP, "地圖導航") }
         btnBindYoutube.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_YOUTUBE, "YouTube") }
@@ -490,6 +519,7 @@ class CarLauncherActivity : AppCompatActivity() {
         dividerRail.setBackgroundColor(dividerColor)
         dividerMedia.setBackgroundColor(dividerColor)
         dividerColumn.setBackgroundColor(dividerColor)
+        dividerSpeedTrapInner.setBackgroundColor(dividerColor)
         dividerDrawer.setBackgroundColor(dividerColor)
         dividerSettings.setBackgroundColor(dividerColor)
 
@@ -506,6 +536,14 @@ class CarLauncherActivity : AppCompatActivity() {
 
         tvClockTime.setTextColor(textPrimary)
         tvClockDate.setTextColor(textSecondary)
+        tvSpeedTrapUnit.setTextColor(textSecondary)
+        btnOpenSpeedTrapApp.setBackgroundResource(
+            if (isDayMode) R.drawable.bg_tesla_btn_subtle_day else R.drawable.bg_tesla_btn_subtle_night
+        )
+        btnOpenSpeedTrapApp.setTextColor(textPrimary)
+        tvSpeedTrapBadge.setBackgroundResource(
+            if (isDayMode) R.drawable.bg_tesla_btn_subtle_day else R.drawable.bg_tesla_btn_subtle_night
+        )
         tvMediaLabel.setTextColor(textPrimary)
         tvMediaSub.setTextColor(textSecondary)
         btnMediaPrev.imageTintList = primaryTint
@@ -544,6 +582,12 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetThemeSub.text = if (isDayMode) "目前：日間霧面淺色" else "目前：夜間深色石墨"
         btnSetToggleTheme.setBackgroundResource(tileBg)
         btnSetToggleTheme.setTextColor(textPrimary)
+        tvSetLayoutLabel.setTextColor(textPrimary)
+        tvSetLayoutSub.setTextColor(textSecondary)
+        tvSetLayoutSub.text = if (isSpeedTrapHorizontal) "目前：水平並列顯示" else "目前：上下獨立顯示（不並列）"
+        btnSetToggleLayout.setBackgroundResource(tileBg)
+        btnSetToggleLayout.setTextColor(textPrimary)
+        btnSwitchSpeedTrapLayout.imageTintList = secondaryTint
         tvSetBindingHeader.setTextColor(textSecondary)
 
         listOf(btnBindAa, btnBindMap, btnBindYoutube, btnBindMusic, btnBindFacebook, btnOpenConsole).forEach { btn ->
@@ -555,6 +599,116 @@ class CarLauncherActivity : AppCompatActivity() {
 
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+    }
+
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
+    }
+
+    private fun toggleSpeedTrapLayoutMode() {
+        isSpeedTrapHorizontal = !isSpeedTrapHorizontal
+        getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_SPEEDTRAP_HORIZONTAL, isSpeedTrapHorizontal)
+            .apply()
+        applySpeedTrapLayoutMode()
+        Toast.makeText(
+            this,
+            if (isSpeedTrapHorizontal) "已切換為水平並列顯示" else "已切換為上下獨立顯示",
+            Toast.LENGTH_SHORT
+        ).show()
+    }
+
+    private fun applySpeedTrapLayoutMode() {
+        if (isSpeedTrapHorizontal) {
+            cardSpeedTrap.orientation = LinearLayout.HORIZONTAL
+            cardSpeedTrap.weightSum = 100f
+
+            paneSpeedometer.layoutParams = LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                52f
+            )
+
+            dividerSpeedTrapInner.layoutParams = LinearLayout.LayoutParams(
+                dp(1),
+                ViewGroup.LayoutParams.MATCH_PARENT
+            ).apply {
+                marginStart = dp(14)
+                marginEnd = dp(14)
+                topMargin = 0
+                bottomMargin = 0
+            }
+
+            paneSpeedTrapControls.layoutParams = LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                48f
+            )
+
+            spacerSpeedTrapControls.visibility = View.VISIBLE
+
+            rowSpeedTrapButtons.orientation = LinearLayout.VERTICAL
+            rowSpeedTrapButtons.weightSum = 0f
+
+            btnToggleSpeedTrap.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(52)
+            )
+            btnOpenSpeedTrapApp.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(38)
+            ).apply {
+                topMargin = dp(8)
+            }
+
+            tvSetLayoutSub.text = "目前：水平並列顯示"
+        } else {
+            cardSpeedTrap.orientation = LinearLayout.VERTICAL
+            cardSpeedTrap.weightSum = 0f
+
+            paneSpeedometer.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+
+            dividerSpeedTrapInner.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(1)
+            ).apply {
+                marginStart = 0
+                marginEnd = 0
+                topMargin = dp(10)
+                bottomMargin = dp(10)
+            }
+
+            paneSpeedTrapControls.layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                0f
+            )
+
+            spacerSpeedTrapControls.visibility = View.GONE
+
+            rowSpeedTrapButtons.orientation = LinearLayout.HORIZONTAL
+            rowSpeedTrapButtons.weightSum = 100f
+
+            btnToggleSpeedTrap.layoutParams = LinearLayout.LayoutParams(
+                0,
+                dp(48),
+                58f
+            ).apply {
+                marginEnd = dp(8)
+            }
+            btnOpenSpeedTrapApp.layoutParams = LinearLayout.LayoutParams(
+                0,
+                dp(48),
+                42f
+            )
+
+            tvSetLayoutSub.text = "目前：上下獨立顯示（不並列）"
+        }
     }
 
     private fun refreshTileSubtitles() {
@@ -670,65 +824,100 @@ class CarLauncherActivity : AppCompatActivity() {
         val textSecondary = if (isDayMode) 0xFF5B6472.toInt() else 0xFF98A2B3.toInt()
         val textTertiary = if (isDayMode) 0xFF848E9C.toInt() else 0xFF667085.toInt()
         val accent = if (isDayMode) 0xFF2D3A4F.toInt() else 0xFFDCE4F2.toInt()
+        val accentText = if (isDayMode) 0xFFFFFFFF.toInt() else 0xFF111317.toInt()
         val alertFg = if (isDayMode) 0xFFD97706.toInt() else 0xFFF59E0B.toInt()
         val alertText = if (isDayMode) 0xFF92400E.toInt() else 0xFFFDE68A.toInt()
 
-        val thumbParams = speedTrapToggleThumb.layoutParams as FrameLayout.LayoutParams
+        val subtleBg = if (isDayMode) R.drawable.bg_tesla_btn_subtle_day else R.drawable.bg_tesla_btn_subtle_night
 
         if (!isSpeedTrapEnabled) {
             cardSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night)
-            cardSpeedTrap.alpha = 0.62f
-            btnToggleSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_pill_off_day else R.drawable.bg_tesla_pill_off)
-            speedTrapToggleThumb.setBackgroundResource(R.drawable.bg_tesla_thumb_muted)
-            thumbParams.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            speedTrapToggleThumb.layoutParams = thumbParams
+            cardSpeedTrap.alpha = 0.78f
 
             ivSpeedTrapIcon.imageTintList = ColorStateList.valueOf(textTertiary)
             tvSpeedTrapTitle.setTextColor(textPrimary)
+            tvSpeedTrapBadge.setBackgroundResource(subtleBg)
+            tvSpeedTrapBadge.setTextColor(textTertiary)
+            tvSpeedTrapBadge.text = "已關閉"
+
             tvSpeedTrapSpeed.setTextColor(textTertiary)
-            tvSpeedTrapSpeed.text = "-- km/h"
+            tvSpeedTrapSpeed.text = "--"
+            tvSpeedTrapUnit.setTextColor(textTertiary)
+            tvSpeedTrapUnit.text = "km/h"
             tvSpeedTrapStatus.setTextColor(textTertiary)
-            tvSpeedTrapStatus.text = "已關閉 · 點擊開關啟用"
+            tvSpeedTrapStatus.text = "神盾測速已關閉"
+
+            btnToggleSpeedTrap.setBackgroundResource(
+                if (isDayMode) R.drawable.bg_tesla_btn_off_day else R.drawable.bg_tesla_btn_off_night
+            )
+            btnToggleSpeedTrap.setTextColor(textPrimary)
+            btnToggleSpeedTrap.text = "啟動神盾"
+
+            btnOpenSpeedTrapApp.setBackgroundResource(subtleBg)
+            btnOpenSpeedTrapApp.setTextColor(textSecondary)
+            btnOpenSpeedTrapApp.alpha = 0.6f
+            btnOpenSpeedTrapApp.text = "開啟神盾 App"
             return
         }
 
         val effectiveSpeed = if (gpsSpeed > 0) gpsSpeed else data.currentSpeed
         val hasAlert = data.distanceMeters > 0 || data.speedLimit > 0
+        val hasNotif = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
 
         cardSpeedTrap.alpha = 1f
-        thumbParams.gravity = Gravity.END or Gravity.CENTER_VERTICAL
-        speedTrapToggleThumb.layoutParams = thumbParams
         tvSpeedTrapTitle.setTextColor(textPrimary)
-        tvSpeedTrapSpeed.setTextColor(textPrimary)
-        tvSpeedTrapSpeed.text = if (effectiveSpeed > 0) "$effectiveSpeed km/h" else "-- km/h"
+        tvSpeedTrapUnit.text = "km/h"
+        btnOpenSpeedTrapApp.setBackgroundResource(subtleBg)
+        btnOpenSpeedTrapApp.setTextColor(textPrimary)
+        btnOpenSpeedTrapApp.alpha = 1f
+        btnOpenSpeedTrapApp.text = if (hasNotif) "開啟神盾 App" else "前往開啟權限"
 
         if (hasAlert) {
             cardSpeedTrap.setBackgroundResource(
                 if (isDayMode) R.drawable.bg_tesla_speedtrap_alert_day else R.drawable.bg_tesla_speedtrap_alert
             )
-            btnToggleSpeedTrap.setBackgroundResource(R.drawable.bg_tesla_pill_alert)
-            speedTrapToggleThumb.setBackgroundResource(R.drawable.bg_tesla_thumb_light)
             ivSpeedTrapIcon.imageTintList = ColorStateList.valueOf(alertFg)
-            tvSpeedTrapStatus.setTextColor(alertText)
+            tvSpeedTrapBadge.setBackgroundResource(subtleBg)
+            tvSpeedTrapBadge.setTextColor(alertFg)
+            tvSpeedTrapBadge.text = "測速警報"
+
+            tvSpeedTrapSpeed.setTextColor(alertText)
+            tvSpeedTrapSpeed.text = "$effectiveSpeed"
+            tvSpeedTrapUnit.setTextColor(alertFg)
 
             val parts = ArrayList<String>()
             if (data.camType.isNotBlank()) parts.add(data.camType)
             if (data.distanceMeters > 0) parts.add("${data.distanceMeters}m")
             if (data.speedLimit > 0) parts.add("限速 ${data.speedLimit}")
+            tvSpeedTrapStatus.setTextColor(alertText)
             tvSpeedTrapStatus.text = parts.joinToString(" · ")
+
+            btnToggleSpeedTrap.setBackgroundResource(R.drawable.bg_tesla_btn_alert)
+            btnToggleSpeedTrap.setTextColor(0xFF111317.toInt())
+            btnToggleSpeedTrap.text = "警報中 · 關閉"
         } else {
             cardSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night)
-            btnToggleSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_pill_on_day else R.drawable.bg_tesla_pill_on)
-            speedTrapToggleThumb.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_thumb_light else R.drawable.bg_tesla_thumb_dark)
             ivSpeedTrapIcon.imageTintList = ColorStateList.valueOf(accent)
-            tvSpeedTrapStatus.setTextColor(textSecondary)
+            tvSpeedTrapBadge.setBackgroundResource(subtleBg)
+            tvSpeedTrapBadge.setTextColor(accent)
+            tvSpeedTrapBadge.text = if (hasNotif) "監控中" else "待授權"
 
-            val hasNotif = NotificationManagerCompat.getEnabledListenerPackages(this).contains(packageName)
+            tvSpeedTrapSpeed.setTextColor(textPrimary)
+            tvSpeedTrapSpeed.text = if (GpsSpeedManager.isGpsActive || effectiveSpeed > 0) "$effectiveSpeed" else "0"
+            tvSpeedTrapUnit.setTextColor(textSecondary)
+
+            tvSpeedTrapStatus.setTextColor(textSecondary)
             tvSpeedTrapStatus.text = if (hasNotif) {
-                "監控中 · 前方無測速"
+                "GPS 巡航中 · 前方無測速"
             } else {
-                "待授權 · 點擊開啟通知存取權"
+                "請開啟通知存取權以讀取測速"
             }
+
+            btnToggleSpeedTrap.setBackgroundResource(
+                if (isDayMode) R.drawable.bg_tesla_btn_primary_day else R.drawable.bg_tesla_btn_primary_night
+            )
+            btnToggleSpeedTrap.setTextColor(accentText)
+            btnToggleSpeedTrap.text = "已啟動 · 關閉"
         }
     }
 
