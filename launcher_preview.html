@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="polestar" data-mode="night" data-ratio="8-3">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>極簡車機桌面預覽</title>
+  <style>
+    /* ================================================================
+       Design Tokens
+       All color, surface, border, radius, and font declarations live here.
+       No literal color or font-family values appear below this section.
+       ================================================================ */
+    :root {
+      --font-sans: "Inter", "SF Pro Display", "Noto Sans TC", "Microsoft JhengHei UI", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Studio chrome (outside the simulated head-unit screen) */
+      --studio-bg: #0B0D10;
+      --studio-surface: #13161B;
+      --studio-border: rgba(255, 255, 255, 0.08);
+      --studio-border-strong: rgba(255, 255, 255, 0.16);
+      --studio-text: #F2F4F7;
+      --studio-text-muted: #8E96A3;
+      --studio-active-bg: #F2F4F7;
+      --studio-active-text: #0B0D10;
+      --studio-bezel: #050607;
+      --studio-bezel-ring: rgba(255, 255, 255, 0.10);
+      --studio-shadow: 0 36px 90px rgba(0, 0, 0, 0.65);
+
+      /* Shared layout radii & motion */
+      --radius-bezel: 26px;
+      --radius-screen: 18px;
+      --radius-tile: 20px;
+      --radius-badge: 14px;
+      --radius-pill: 999px;
+      --radius-btn: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Shared semantic accent colors (CarPlay icon badges & subtle cues) */
+      --focus-ring: #E89A3C;
+      --badge-aa-bg: #20332C;
+      --badge-aa-fg: #5EEAD4;
+      --badge-map-bg: #1D2D3A;
+      --badge-map-fg: #60A5FA;
+      --badge-wifi-bg: #18303B;
+      --badge-wifi-fg: #38BDF8;
+      --badge-yt-bg: #361D22;
+      --badge-yt-fg: #F87171;
+      --badge-music-bg: #1A3126;
+      --badge-music-fg: #4ADE80;
+      --badge-fb-bg: #1D2840;
+      --badge-fb-fg: #60A5FA;
+    }
+
+    /* ---------------- Theme 1: Polestar (Night) ---------------- */
+    html[data-theme="polestar"][data-mode="night"] {
+      --screen-bg: #07080A;
+      --screen-bg-image: linear-gradient(180deg, #090B0E 0%, #050608 100%);
+      --rail-bg: #0C0E12;
+      --rail-border: rgba(255, 255, 255, 0.06);
+      --tile-bg: #101216;
+      --tile-bg-hover: #16191F;
+      --tile-border: rgba(255, 255, 255, 0.07);
+      --tile-border-hover: rgba(255, 255, 255, 0.16);
+      --tile-featured-bg: #14120F;
+      --tile-featured-border: rgba(232, 154, 60, 0.34);
+      --tile-wifi-on-bg: #12151B;
+      --tile-wifi-on-border: rgba(232, 154, 60, 0.42);
+      --tile-blur: none;
+      --tile-highlight: rgba(255, 255, 255, 0.04);
+      --text-primary: #F5F6F8;
+      --text-secondary: #8A919C;
+      --text-tertiary: #5C626D;
+      --accent: #E89A3C;
+      --accent-soft: rgba(232, 154, 60, 0.14);
+      --accent-text: #0A0B0D;
+      --icon-surface: rgba(255, 255, 255, 0.05);
+      --icon-fg: #F5F6F8;
+      --divider: rgba(255, 255, 255, 0.08);
+      --overlay-bg: rgba(7, 8, 10, 0.92);
+      --overlay-surface: #12151B;
+      --overlay-border: rgba(255, 255, 255, 0.10);
+      --control-bg: rgba(255, 255, 255, 0.06);
+      --control-bg-hover: rgba(255, 255, 255, 0.12);
+      --control-fg: #F5F6F8;
+      --focus-ring: #E89A3C;
+      --radius-tile: 14px;
+      --radius-badge: 10px;
+      --use-colored-badges: 0;
+    }
+
+    /* ---------------- Theme 1: Polestar (Day) ---------------- */
+    html[data-theme="polestar"][data-mode="day"] {
+      --screen-bg: #EAECE9;
+      --screen-bg-image: linear-gradient(180deg, #EFEFEA 0%, #E4E6E2 100%);
+      --rail-bg: #E1E3DF;
+      --rail-border: rgba(15, 18, 22, 0.08);
+      --tile-bg: #F6F7F5;
+      --tile-bg-hover: #FFFFFF;
+      --tile-border: rgba(15, 18, 22, 0.08);
+      --tile-border-hover: rgba(15, 18, 22, 0.20);
+      --tile-featured-bg: #F8F3EB;
+      --tile-featured-border: rgba(196, 118, 24, 0.42);
+      --tile-wifi-on-bg: #F8F5EE;
+      --tile-wifi-on-border: rgba(196, 118, 24, 0.45);
+      --tile-blur: none;
+      --tile-highlight: rgba(255, 255, 255, 0.70);
+      --text-primary: #14171A;
+      --text-secondary: #5B626A;
+      --text-tertiary: #7D848C;
+      --accent: #C47618;
+      --accent-soft: rgba(196, 118, 24, 0.14);
+      --accent-text: #FFFFFF;
+      --icon-surface: rgba(15, 18, 22, 0.05);
+      --icon-fg: #14171A;
+      --divider: rgba(15, 18, 22, 0.10);
+      --overlay-bg: rgba(234, 236, 233, 0.94);
+      --overlay-surface: #FFFFFF;
+      --overlay-border: rgba(15, 18, 22, 0.10);
+      --control-bg: rgba(15, 18, 22, 0.06);
+      --control-bg-hover: rgba(15, 18, 22, 0.12);
+      --control-fg: #14171A;
+      --focus-ring: #C47618;
+      --radius-tile: 14px;
+      --radius-badge: 10px;
+      --use-colored-badges: 0;
+    }
+
+    /* ---------------- Theme 2: CarPlay Frosted Glass (Night) ---------------- */
+    html[data-theme="carplay"][data-mode="night"] {
+      --screen-bg: #0D1B22;
+      --screen-bg-image:
+        radial-gradient(ellipse 68% 60% at 18% 22%, rgba(28, 96, 112, 0.50) 0%, rgba(13, 27, 34, 0) 70%),
+        radial-gradient(ellipse 60% 70% at 82% 78%, rgba(22, 72, 86, 0.45) 0%, rgba(13, 27, 34, 0) 72%),
+        linear-gradient(145deg, #0D1F26 0%, #091318 52%, #0C1A20 100%);
+      --rail-bg: rgba(10, 22, 28, 0.56);
+      --rail-border: rgba(255, 255, 255, 0.10);
+      --tile-bg: rgba(255, 255, 255, 0.075);
+      --tile-bg-hover: rgba(255, 255, 255, 0.12);
+      --tile-border: rgba(255, 255, 255, 0.12);
+      --tile-border-hover: rgba(255, 255, 255, 0.24);
+      --tile-featured-bg: rgba(56, 189, 178, 0.14);
+      --tile-featured-border: rgba(94, 234, 212, 0.34);
+      --tile-wifi-on-bg: rgba(56, 189, 248, 0.14);
+      --tile-wifi-on-border: rgba(125, 211, 252, 0.36);
+      --tile-blur: blur(22px) saturate(140%);
+      --tile-highlight: rgba(255, 255, 255, 0.18);
+      --text-primary: #F4F9FA;
+      --text-secondary: rgba(226, 240, 244, 0.68);
+      --text-tertiary: rgba(226, 240, 244, 0.44);
+      --accent: #5EEAD4;
+      --accent-soft: rgba(94, 234, 212, 0.16);
+      --accent-text: #06211F;
+      --icon-surface: rgba(255, 255, 255, 0.10);
+      --icon-fg: #FFFFFF;
+      --divider: rgba(255, 255, 255, 0.12);
+      --overlay-bg: rgba(9, 19, 24, 0.78);
+      --overlay-surface: rgba(20, 38, 46, 0.88);
+      --overlay-border: rgba(255, 255, 255, 0.14);
+      --control-bg: rgba(255, 255, 255, 0.10);
+      --control-bg-hover: rgba(255, 255, 255, 0.18);
+      --control-fg: #FFFFFF;
+      --focus-ring: #5EEAD4;
+      --radius-tile: 22px;
+      --radius-badge: 15px;
+      --badge-aa-bg: #115E59;
+      --badge-aa-fg: #CCFBF1;
+      --badge-map-bg: #1E40AF;
+      --badge-map-fg: #DBEAFE;
+      --badge-wifi-bg: #0369A1;
+      --badge-wifi-fg: #E0F2FE;
+      --badge-yt-bg: #B91C1C;
+      --badge-yt-fg: #FEE2E2;
+      --badge-music-bg: #15803D;
+      --badge-music-fg: #DCFCE7;
+      --badge-fb-bg: #1D4ED8;
+      --badge-fb-fg: #DBEAFE;
+      --use-colored-badges: 1;
+    }
+
+    /* ---------------- Theme 2: CarPlay Frosted Glass (Day) ---------------- */
+    html[data-theme="carplay"][data-mode="day"] {
+      --screen-bg: #DCE6E8;
+      --screen-bg-image:
+        radial-gradient(ellipse 68% 60% at 18% 22%, rgba(164, 212, 220, 0.70) 0%, rgba(220, 230, 232, 0) 70%),
+        radial-gradient(ellipse 60% 70% at 82% 78%, rgba(186, 216, 212, 0.65) 0%, rgba(220, 230, 232, 0) 72%),
+        linear-gradient(145deg, #E2ECEE 0%, #D4E1E4 55%, #DDE7E6 100%);
+      --rail-bg: rgba(255, 255, 255, 0.56);
+      --rail-border: rgba(15, 36, 42, 0.10);
+      --tile-bg: rgba(255, 255, 255, 0.62);
+      --tile-bg-hover: rgba(255, 255, 255, 0.80);
+      --tile-border: rgba(255, 255, 255, 0.78);
+      --tile-border-hover: rgba(15, 118, 110, 0.35);
+      --tile-featured-bg: rgba(226, 246, 244, 0.82);
+      --tile-featured-border: rgba(15, 118, 110, 0.36);
+      --tile-wifi-on-bg: rgba(224, 242, 254, 0.82);
+      --tile-wifi-on-border: rgba(2, 132, 199, 0.36);
+      --tile-blur: blur(22px) saturate(140%);
+      --tile-highlight: rgba(255, 255, 255, 0.90);
+      --text-primary: #10242A;
+      --text-secondary: rgba(16, 36, 42, 0.66);
+      --text-tertiary: rgba(16, 36, 42, 0.44);
+      --accent: #0F766E;
+      --accent-soft: rgba(15, 118, 110, 0.14);
+      --accent-text: #FFFFFF;
+      --icon-surface: rgba(16, 36, 42, 0.08);
+      --icon-fg: #10242A;
+      --divider: rgba(16, 36, 42, 0.12);
+      --overlay-bg: rgba(220, 230, 232, 0.80);
+      --overlay-surface: rgba(255, 255, 255, 0.92);
+      --overlay-border: rgba(16, 36, 42, 0.12);
+      --control-bg: rgba(16, 36, 42, 0.08);
+      --control-bg-hover: rgba(16, 36, 42, 0.14);
+      --control-fg: #10242A;
+      --focus-ring: #0F766E;
+      --radius-tile: 22px;
+      --radius-badge: 15px;
+      --badge-aa-bg: #0F766E;
+      --badge-aa-fg: #FFFFFF;
+      --badge-map-bg: #2563EB;
+      --badge-map-fg: #FFFFFF;
+      --badge-wifi-bg: #0284C7;
+      --badge-wifi-fg: #FFFFFF;
+      --badge-yt-bg: #DC2626;
+      --badge-yt-fg: #FFFFFF;
+      --badge-music-bg: #16A34A;
+      --badge-music-fg: #FFFFFF;
+      --badge-fb-bg: #2563EB;
+      --badge-fb-fg: #FFFFFF;
+      --use-colored-badges: 1;
+    }
+
+    /* ---------------- Theme 3: Tesla Matte Graphite (Night) ---------------- */
+    html[data-theme="tesla"][data-mode="night"] {
+      --screen-bg: #111317;
+      --screen-bg-image: linear-gradient(180deg, #13161B 0%, #0E1014 100%);
+      --rail-bg: #0C0E12;
+      --rail-border: rgba(220, 228, 242, 0.07);
+      --tile-bg: #1A1E26;
+      --tile-bg-hover: #212630;
+      --tile-border: rgba(220, 228, 242, 0.06);
+      --tile-border-hover: rgba(220, 228, 242, 0.18);
+      --tile-featured-bg: #202632;
+      --tile-featured-border: rgba(220, 228, 242, 0.24);
+      --tile-wifi-on-bg: #1D2430;
+      --tile-wifi-on-border: rgba(220, 228, 242, 0.24);
+      --tile-blur: none;
+      --tile-highlight: rgba(255, 255, 255, 0.03);
+      --text-primary: #F2F5FA;
+      --text-secondary: #98A2B3;
+      --text-tertiary: #667085;
+      --accent: #DCE4F2;
+      --accent-soft: rgba(220, 228, 242, 0.14);
+      --accent-text: #111317;
+      --icon-surface: rgba(220, 228, 242, 0.07);
+      --icon-fg: #DCE4F2;
+      --divider: rgba(220, 228, 242, 0.10);
+      --overlay-bg: rgba(14, 16, 20, 0.92);
+      --overlay-surface: #1A1E26;
+      --overlay-border: rgba(220, 228, 242, 0.12);
+      --control-bg: rgba(220, 228, 242, 0.08);
+      --control-bg-hover: rgba(220, 228, 242, 0.15);
+      --control-fg: #F2F5FA;
+      --focus-ring: #DCE4F2;
+      --radius-tile: 16px;
+      --radius-badge: 12px;
+      --use-colored-badges: 0;
+    }
+
+    /* ---------------- Theme 3: Tesla Matte Graphite (Day) ---------------- */
+    html[data-theme="tesla"][data-mode="day"] {
+      --screen-bg: #F1F3F6;
+      --screen-bg-image: linear-gradient(180deg, #F5F7FA 0%, #EBEEF3 100%);
+      --rail-bg: #E5E9F0;
+      --rail-border: rgba(17, 19, 23, 0.08);
+      --tile-bg: #FFFFFF;
+      --tile-bg-hover: #F9FAFC;
+      --tile-border: rgba(17, 19, 23, 0.07);
+      --tile-border-hover: rgba(17, 19, 23, 0.18);
+      --tile-featured-bg: #E7ECF5;
+      --tile-featured-border: rgba(45, 58, 79, 0.24);
+      --tile-wifi-on-bg: #EBF0F7;
+      --tile-wifi-on-border: rgba(45, 58, 79, 0.24);
+      --tile-blur: none;
+      --tile-highlight: rgba(255, 255, 255, 0.90);
+      --text-primary: #111317;
+      --text-secondary: #5B6472;
+      --text-tertiary: #848E9C;
+      --accent: #2D3A4F;
+      --accent-soft: rgba(45, 58, 79, 0.10);
+      --accent-text: #FFFFFF;
+      --icon-surface: rgba(17, 19, 23, 0.05);
+      --icon-fg: #1F2937;
+      --divider: rgba(17, 19, 23, 0.10);
+      --overlay-bg: rgba(241, 243, 246, 0.94);
+      --overlay-surface: #FFFFFF;
+      --overlay-border: rgba(17, 19, 23, 0.10);
+      --control-bg: rgba(17, 19, 23, 0.06);
+      --control-bg-hover: rgba(17, 19, 23, 0.12);
+      --control-fg: #111317;
+      --focus-ring: #2D3A4F;
+      --radius-tile: 16px;
+      --radius-badge: 12px;
+      --use-colored-badges: 0;
+    }
+
+    /* ================================================================
+       Reset & Studio Frame
+       ================================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      overflow-x: clip;
+      min-height: 100%;
+      background-color: var(--studio-bg);
+      color: var(--studio-text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .studio-shell {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 28px 28px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ---------------- Studio Toolbar ---------------- */
+    .studio-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--studio-border);
+    }
+
+    .studio-title-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .studio-title {
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--studio-text);
+    }
+
+    .studio-subtitle {
+      font-size: 13px;
+      color: var(--studio-text-muted);
+    }
+
+    .toolbar-groups {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .segmented-group {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 12px;
+      background-color: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--studio-text-muted);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out);
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--studio-text);
+    }
+
+    .seg-btn[aria-pressed="true"] {
+      background-color: var(--studio-active-bg);
+      color: var(--studio-active-text);
+    }
+
+    /* ================================================================
+       Simulated Car Head-Unit Bezel & Screen
+       ================================================================ */
+    .stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px 0;
+    }
+
+    .bezel {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--radius-bezel);
+      background-color: var(--studio-bezel);
+      border: 1px solid var(--studio-bezel-ring);
+      box-shadow: var(--studio-shadow);
+      max-width: 1340px;
+      transition: transform 280ms var(--ease-out), opacity 220ms var(--ease-out);
+    }
+
+    html[data-ratio="16-9"] .bezel {
+      max-width: 1120px;
+    }
+
+    .car-screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 8 / 3;
+      border-radius: var(--radius-screen);
+      background-color: var(--screen-bg);
+      background-image: var(--screen-bg-image);
+      color: var(--text-primary);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      border: 1px solid var(--tile-border);
+      user-select: none;
+    }
+
+    html[data-ratio="16-9"] .car-screen {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* ---------------- Left Vertical Driver Rail ---------------- */
+    .driver-rail {
+      background-color: var(--rail-bg);
+      border-right: 1px solid var(--rail-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0;
+      backdrop-filter: var(--tile-blur);
+      -webkit-backdrop-filter: var(--tile-blur);
+      z-index: 3;
+    }
+
+    .rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .rail-btn {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      color: var(--text-secondary);
+      transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .rail-btn:hover {
+      background-color: var(--control-bg);
+      color: var(--text-primary);
+    }
+
+    .rail-btn:active {
+      transform: scale(0.94);
+    }
+
+    .rail-btn[aria-current="page"],
+    .rail-btn.is-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .rail-btn[aria-current="page"]::before {
+      content: "";
+      position: absolute;
+      left: -13px;
+      top: 11px;
+      bottom: 11px;
+      width: 3px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+    }
+
+    .rail-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* ---------------- Main Workspace Grid ---------------- */
+    .launcher-body {
+      display: grid;
+      grid-template-columns: minmax(250px, 34%) minmax(0, 1fr);
+      gap: clamp(18px, 2.2vw, 32px);
+      padding: clamp(20px, 2.4vw, 34px) clamp(22px, 2.6vw, 38px);
+      min-height: 0;
+      min-width: 0;
+    }
+
+    /* ---------------- Left Hero Column (Status + Clock + Media Strip) ---------------- */
+    .hero-column {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-width: 0;
+      min-height: 0;
+      padding-right: clamp(10px, 1.4vw, 22px);
+      border-right: 1px solid var(--divider);
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .status-wifi {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .status-wifi-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .status-wifi.is-off .status-wifi-label {
+      color: var(--text-tertiary);
+    }
+
+    .status-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .status-row svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .clock-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: auto 0;
+      padding: 16px 0;
+    }
+
+    .clock-time {
+      font-size: clamp(58px, 6.2vw, 96px);
+      font-weight: 300;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+    }
+
+    html[data-theme="polestar"] .clock-time {
+      font-weight: 300;
+    }
+
+    html[data-theme="carplay"] .clock-time {
+      font-weight: 500;
+    }
+
+    html[data-theme="tesla"] .clock-time {
+      font-weight: 400;
+    }
+
+    .clock-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .clock-date {
+      font-size: clamp(14px, 1.25vw, 18px);
+      font-weight: 400;
+      color: var(--text-secondary);
+    }
+
+    /* Hairline-separated media strip (no nested card) */
+    .media-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--divider);
+      min-width: 0;
+    }
+
+    .media-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .media-title {
+      font-size: clamp(13.5px, 1.1vw, 15.5px);
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-artist {
+      font-size: clamp(11.5px, 0.92vw, 13px);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .media-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .media-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-pill);
+      display: grid;
+      place-items: center;
+      color: var(--text-primary);
+      transition: background-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+    }
+
+    .media-btn:hover {
+      background-color: var(--control-bg-hover);
+    }
+
+    .media-btn:active {
+      transform: scale(0.92);
+    }
+
+    .media-btn-play {
+      width: 40px;
+      height: 40px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .media-btn-play:hover {
+      background-color: var(--accent);
+      opacity: 0.90;
+    }
+
+    .media-btn svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    /* ---------------- Right 3x2 Bento Grid ---------------- */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: clamp(12px, 1.35vw, 18px);
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .app-tile {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: flex-start;
+      text-align: left;
+      padding: clamp(16px, 1.8vw, 24px);
+      border-radius: var(--radius-tile);
+      background-color: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      box-shadow: inset 0 1px 0 var(--tile-highlight);
+      backdrop-filter: var(--tile-blur);
+      -webkit-backdrop-filter: var(--tile-blur);
+      min-width: 0;
+      min-height: 0;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+    }
+
+    .app-tile:hover {
+      background-color: var(--tile-bg-hover);
+      border-color: var(--tile-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .app-tile:active {
+      transform: scale(0.98);
+    }
+
+    .app-tile--featured {
+      background-color: var(--tile-featured-bg);
+      border-color: var(--tile-featured-border);
+    }
+
+    .app-tile--wifi[aria-pressed="true"] {
+      background-color: var(--tile-wifi-on-bg);
+      border-color: var(--tile-wifi-on-border);
+    }
+
+    .app-tile--wifi[aria-pressed="false"] .tile-icon-wrap {
+      opacity: 0.45;
+    }
+
+    .app-tile--wifi[aria-pressed="false"] .tile-subtitle {
+      color: var(--text-tertiary);
+    }
+
+    .tile-top-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tile-icon-wrap {
+      width: clamp(44px, 4vw, 56px);
+      height: clamp(44px, 4vw, 56px);
+      border-radius: var(--radius-badge);
+      display: grid;
+      place-items: center;
+      background-color: var(--icon-surface);
+      color: var(--icon-fg);
+      transition: opacity 180ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .tile-icon-wrap svg {
+      width: clamp(22px, 2vw, 27px);
+      height: clamp(22px, 2vw, 27px);
+    }
+
+    .app-tile--featured .tile-icon-wrap {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    /* CarPlay theme swaps icon tiles into refined colored app badges */
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="aa"] {
+      background-color: var(--badge-aa-bg);
+      color: var(--badge-aa-fg);
+    }
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="map"] {
+      background-color: var(--badge-map-bg);
+      color: var(--badge-map-fg);
+    }
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="wifi"] {
+      background-color: var(--badge-wifi-bg);
+      color: var(--badge-wifi-fg);
+    }
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="yt"] {
+      background-color: var(--badge-yt-bg);
+      color: var(--badge-yt-fg);
+    }
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="music"] {
+      background-color: var(--badge-music-bg);
+      color: var(--badge-music-fg);
+    }
+    html[data-theme="carplay"] .tile-icon-wrap[data-badge="fb"] {
+      background-color: var(--badge-fb-bg);
+      color: var(--badge-fb-fg);
+    }
+
+    /* Wi-Fi toggle switch indicator inside the Wi-Fi tile */
+    .wifi-switch {
+      width: 40px;
+      height: 24px;
+      border-radius: var(--radius-pill);
+      background-color: var(--control-bg-hover);
+      padding: 3px;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out);
+    }
+
+    .wifi-switch-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: var(--radius-pill);
+      background-color: var(--text-secondary);
+      transform: translateX(0);
+      transition: transform 200ms var(--ease-out), background-color 180ms var(--ease-out);
+    }
+
+    .app-tile--wifi[aria-pressed="true"] .wifi-switch {
+      background-color: var(--accent);
+    }
+
+    .app-tile--wifi[aria-pressed="true"] .wifi-switch-thumb {
+      background-color: var(--accent-text);
+      transform: translateX(16px);
+    }
+
+    .tile-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .tile-title {
+      font-size: clamp(15px, 1.35vw, 19px);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-subtitle {
+      font-size: clamp(11.5px, 0.95vw, 13.5px);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ---------------- In-Screen Overlays (Launch / Drawer / Settings) ---------------- */
+    .car-overlay {
+      position: absolute;
+      inset: 0 0 0 72px;
+      background-color: var(--overlay-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(22px, 2.5vw, 34px) clamp(24px, 2.8vw, 40px);
+      z-index: 5;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-out);
+    }
+
+    .car-overlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .overlay-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .overlay-title {
+      font-size: clamp(18px, 1.6vw, 22px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .overlay-close {
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background-color: var(--control-bg);
+      color: var(--control-fg);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out);
+    }
+
+    .overlay-close:hover {
+      background-color: var(--control-bg-hover);
+    }
+
+    /* Simulated App Launch View */
+    .launch-center {
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 14px;
+      max-width: 420px;
+    }
+
+    .launch-icon {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .launch-icon svg {
+      width: 34px;
+      height: 34px;
+    }
+
+    .launch-title {
+      font-size: clamp(20px, 1.8vw, 26px);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .launch-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .launch-return-btn {
+      margin-top: 6px;
+      padding: 11px 24px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .launch-return-btn:hover {
+      opacity: 0.90;
+    }
+
+    .launch-return-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* App Drawer Grid */
+    .drawer-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin: auto 0;
+      padding: 12px 0;
+    }
+
+    .drawer-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 18px 12px;
+      border-radius: var(--radius-tile);
+      background-color: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .drawer-item:hover {
+      background-color: var(--tile-bg-hover);
+      border-color: var(--tile-border-hover);
+      transform: translateY(-2px);
+    }
+
+    .drawer-item svg {
+      width: 24px;
+      height: 24px;
+      color: var(--text-secondary);
+    }
+
+    .overlay-footnote {
+      font-size: 12.5px;
+      color: var(--text-tertiary);
+    }
+
+    /* Settings Rows */
+    .settings-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 32px;
+      margin: auto 0;
+      padding: 8px 0;
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--divider);
+    }
+
+    .setting-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .setting-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .setting-value {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .setting-value--muted {
+      color: var(--text-tertiary);
+    }
+
+    /* ---------------- Studio Footer Notes ---------------- */
+    .studio-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--studio-border);
+      font-size: 12.5px;
+      color: var(--studio-text-muted);
+    }
+
+    .notes-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    /* ---------------- Responsive Adjustments ---------------- */
+    @media (max-width: 960px) {
+      .studio-shell {
+        padding: 18px 14px 28px;
+      }
+
+      .car-screen {
+        aspect-ratio: auto;
+        min-height: 460px;
+        grid-template-columns: 58px minmax(0, 1fr);
+      }
+
+      html[data-ratio="16-9"] .car-screen {
+        aspect-ratio: auto;
+      }
+
+      .launcher-body {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .hero-column {
+        border-right: 0;
+        border-bottom: 1px solid var(--divider);
+        padding-right: 0;
+        padding-bottom: 16px;
+        gap: 12px;
+      }
+
+      .bento-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-rows: repeat(3, minmax(110px, 1fr));
+      }
+
+      .car-overlay {
+        inset: 0 0 0 58px;
+      }
+
+      .drawer-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .settings-list {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- External Studio Controls -->
+    <header class="studio-header">
+      <div class="studio-title-block">
+        <h1 class="studio-title">極簡車機桌面預覽</h1>
+        <p class="studio-subtitle">可即時切換三種視覺風格、日夜模式與螢幕比例，點擊卡片可直接體驗互動。</p>
+      </div>
+
+      <div class="toolbar-groups">
+        <div class="segmented-group" role="group" aria-label="視覺風格">
+          <button class="seg-btn" type="button" data-set-theme="polestar" aria-pressed="true">Polestar 極簡純黑</button>
+          <button class="seg-btn" type="button" data-set-theme="carplay" aria-pressed="false">CarPlay 霧面毛玻璃</button>
+          <button class="seg-btn" type="button" data-set-theme="tesla" aria-pressed="false">Tesla 俐落科技</button>
+        </div>
+
+        <div class="segmented-group" role="group" aria-label="日夜模式">
+          <button class="seg-btn" type="button" data-set-mode="night" aria-pressed="true">夜間</button>
+          <button class="seg-btn" type="button" data-set-mode="day" aria-pressed="false">日間</button>
+        </div>
+
+        <div class="segmented-group" role="group" aria-label="螢幕比例">
+          <button class="seg-btn" type="button" data-set-ratio="8-3" aria-pressed="true">1920×720 (8:3)</button>
+          <button class="seg-btn" type="button" data-set-ratio="16-9" aria-pressed="false">1280×720 (16:9)</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Simulated Head-Unit Display -->
+    <main class="stage">
+      <div class="bezel">
+        <div class="car-screen" id="car-screen" aria-label="車機桌面模擬畫面">
+          <!-- Driver-Side Slim Vertical Rail -->
+          <nav class="driver-rail" aria-label="左側快速列">
+            <div class="rail-group">
+              <button class="rail-btn" type="button" id="rail-home" aria-current="page" title="首頁" aria-label="首頁">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 10.5 12 3l9 7.5" />
+                  <path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5" />
+                </svg>
+              </button>
+
+              <button class="rail-btn" type="button" data-launch="aa" title="Android Auto" aria-label="啟動 Android Auto">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3 4 20l8-4 8 4-8-17Z" />
+                </svg>
+              </button>
+
+              <button class="rail-btn" type="button" data-launch="map" title="地圖導航" aria-label="開啟地圖導航">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+                  <circle cx="12" cy="10" r="2.4" />
+                </svg>
+              </button>
+
+              <button class="rail-btn" type="button" data-launch="music" title="音樂" aria-label="開啟音樂">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 18V6l11-2v12" />
+                  <circle cx="6" cy="18" r="3" />
+                  <circle cx="17" cy="16" r="3" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="rail-group">
+              <button class="rail-btn" type="button" id="rail-drawer" title="全部 App" aria-label="全部 App">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="4" y="4" width="4" height="4" rx="1" />
+                  <rect x="10" y="4" width="4" height="4" rx="1" />
+                  <rect x="16" y="4" width="4" height="4" rx="1" />
+                  <rect x="4" y="10" width="4" height="4" rx="1" />
+                  <rect x="10" y="10" width="4" height="4" rx="1" />
+                  <rect x="16" y="10" width="4" height="4" rx="1" />
+                  <rect x="4" y="16" width="4" height="4" rx="1" />
+                  <rect x="10" y="16" width="4" height="4" rx="1" />
+                  <rect x="16" y="16" width="4" height="4" rx="1" />
+                </svg>
+              </button>
+
+              <button class="rail-btn" type="button" id="rail-settings" title="設定" aria-label="設定">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3.2" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+                </svg>
+              </button>
+            </div>
+          </nav>
+
+          <!-- Main Content -->
+          <div class="launcher-body">
+            <!-- Left Hero Column -->
+            <section class="hero-column" aria-label="時間與媒體資訊">
+              <div class="status-row">
+                <div class="status-wifi" id="status-wifi">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12.6a10 10 0 0 1 14 0" />
+                    <path d="M8.5 16.1a5 5 0 0 1 7 0" />
+                    <circle cx="12" cy="19.2" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                  <span class="status-wifi-label" id="status-wifi-text">手機熱點</span>
+                </div>
+
+                <div class="status-icons" aria-label="連線狀態">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m7 7 10 10-5 5V2l5 5L7 17" />
+                  </svg>
+                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <rect x="3" y="15" width="3" height="5" rx="1" />
+                    <rect x="8.5" y="12" width="3" height="8" rx="1" />
+                    <rect x="14" y="8.5" width="3" height="11.5" rx="1" />
+                    <rect x="19.5" y="5" width="3" height="15" rx="1" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="clock-block">
+                <div class="clock-time" id="clock-time">11:52</div>
+                <div class="clock-meta">
+                  <div class="clock-date" id="clock-date">12月28日 星期一</div>
+                </div>
+              </div>
+
+              <div class="media-strip" aria-label="音樂播放控制">
+                <div class="media-info">
+                  <div class="media-title" id="media-title">深夜行車歌單</div>
+                  <div class="media-artist" id="media-artist">Lo-Fi Drive · Spotify</div>
+                </div>
+
+                <div class="media-controls">
+                  <button class="media-btn" type="button" id="btn-prev" aria-label="上一首">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M6 6h2v12H6zM18 6v12l-9-6 9-6z" />
+                    </svg>
+                  </button>
+                  <button class="media-btn media-btn-play" type="button" id="btn-play" aria-pressed="true" aria-label="暫停">
+                    <svg id="icon-play-state" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6.5" y="5" width="4" height="14" rx="1.2" />
+                      <rect x="13.5" y="5" width="4" height="14" rx="1.2" />
+                    </svg>
+                  </button>
+                  <button class="media-btn" type="button" id="btn-next" aria-label="下一首">
+                    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M16 6h2v12h-2zM6 6v12l9-6-9-6z" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Right 3x2 Bento Grid -->
+            <section class="bento-grid" aria-label="常用功能">
+              <!-- 1. Android Auto -->
+              <button class="app-tile app-tile--featured" type="button" data-launch="aa">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="aa" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 3 4 20l8-4.2L20 20 12 3Z" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">Android Auto</span>
+                  <span class="tile-subtitle">無線投屏 · 就緒</span>
+                </div>
+              </button>
+
+              <!-- 2. 地圖導航 -->
+              <button class="app-tile" type="button" data-launch="map">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="map" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" />
+                      <circle cx="12" cy="10" r="2.4" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">地圖導航</span>
+                  <span class="tile-subtitle">Google Maps</span>
+                </div>
+              </button>
+
+              <!-- 3. Wi-Fi (Live Toggle) -->
+              <button class="app-tile app-tile--wifi" type="button" id="tile-wifi" aria-pressed="true">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="wifi" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2.5 9a15 15 0 0 1 19 0" />
+                      <path d="M6 12.8a10 10 0 0 1 12 0" />
+                      <path d="M9.5 16.4a5 5 0 0 1 5 0" />
+                      <circle cx="12" cy="19.4" r="1.1" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                  <span class="wifi-switch" aria-hidden="true">
+                    <span class="wifi-switch-thumb"></span>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">Wi-Fi</span>
+                  <span class="tile-subtitle" id="tile-wifi-sub">已連線 · 手機熱點</span>
+                </div>
+              </button>
+
+              <!-- 4. YouTube -->
+              <button class="app-tile" type="button" data-launch="yt">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="yt" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="5.5" width="18" height="13" rx="4" />
+                      <path d="M10.2 9.4 15.2 12l-5 2.6V9.4Z" fill="currentColor" stroke="none" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">YouTube</span>
+                  <span class="tile-subtitle">影音播放</span>
+                </div>
+              </button>
+
+              <!-- 5. 音樂 -->
+              <button class="app-tile" type="button" data-launch="music">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="music" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 18V6l11-2v12" />
+                      <circle cx="6" cy="18" r="3" />
+                      <circle cx="17" cy="16" r="3" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">音樂</span>
+                  <span class="tile-subtitle">Spotify / 音樂</span>
+                </div>
+              </button>
+
+              <!-- 6. Facebook -->
+              <button class="app-tile" type="button" data-launch="fb">
+                <div class="tile-top-row">
+                  <span class="tile-icon-wrap" data-badge="fb" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M13.6 21v-8.1h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V3.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7v3.1h2.7V21h3.2Z" />
+                    </svg>
+                  </span>
+                </div>
+                <div class="tile-meta">
+                  <span class="tile-title">Facebook</span>
+                  <span class="tile-subtitle">社群瀏覽</span>
+                </div>
+              </button>
+            </section>
+          </div>
+
+          <!-- Simulated App Launch Overlay -->
+          <div class="car-overlay" id="overlay-launch" role="dialog" aria-modal="true" aria-labelledby="launch-title">
+            <div class="overlay-header">
+              <span class="overlay-title">應用啟動預覽</span>
+              <button class="overlay-close" type="button" data-close-overlay>返回桌面</button>
+            </div>
+            <div class="launch-center">
+              <div class="launch-icon" id="launch-icon" aria-hidden="true"></div>
+              <h2 class="launch-title" id="launch-title">正在啟動 Android Auto</h2>
+              <p class="launch-desc" id="launch-desc">在實機 Android 桌面中，點擊此卡片會直接開啟對應應用程式。</p>
+              <button class="launch-return-btn" type="button" data-close-overlay>回到極簡桌面</button>
+            </div>
+            <div class="overlay-footnote">按下鍵盤 Esc 或點擊左側 Home 鍵也可立即返回桌面</div>
+          </div>
+
+          <!-- All Apps Drawer Overlay -->
+          <div class="car-overlay" id="overlay-drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+            <div class="overlay-header">
+              <h2 class="overlay-title" id="drawer-title">全部應用程式</h2>
+              <button class="overlay-close" type="button" data-close-overlay>關閉</button>
+            </div>
+            <div class="drawer-grid">
+              <button class="drawer-item" type="button" data-launch="aa">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 20l8-4 8 4-8-17Z" /></svg>
+                <span>Android Auto</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="map">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.4" /></svg>
+                <span>Google Maps</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="yt">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4" /><path d="M10.2 9.4 15.2 12l-5 2.6V9.4Z" fill="currentColor" stroke="none" /></svg>
+                <span>YouTube</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="music">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l11-2v12" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></svg>
+                <span>Spotify</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="fb">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.6 21v-8.1h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V3.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7v3.1h2.7V21h3.2Z" /></svg>
+                <span>Facebook</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="ytmusic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M10 9.2 15 12l-5 2.8V9.2Z" fill="currentColor" stroke="none" /></svg>
+                <span>YT Music</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="browser">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></svg>
+                <span>瀏覽器</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="bt">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10-5 5V2l5 5L7 17" /></svg>
+                <span>藍牙配對</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="files">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg>
+                <span>檔案管理</span>
+              </button>
+              <button class="drawer-item" type="button" data-launch="system">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1" /></svg>
+                <span>系統設定</span>
+              </button>
+            </div>
+            <div class="overlay-footnote">正式版 Android 桌面將支援長按首頁卡片自訂替換應用程式。</div>
+          </div>
+
+          <!-- Minimal Settings Overlay -->
+          <div class="car-overlay" id="overlay-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+            <div class="overlay-header">
+              <h2 class="overlay-title" id="settings-title">桌面設定</h2>
+              <button class="overlay-close" type="button" data-close-overlay>關閉</button>
+            </div>
+            <div class="settings-list">
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">預設 Android Auto 應用</div>
+                  <div class="setting-sub">點擊卡片直接開啟投屏接收端</div>
+                </div>
+                <span class="setting-value">ZLINK / 自動偵測</span>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">預設地圖導航</div>
+                  <div class="setting-sub">首頁與左側快速鍵連動</div>
+                </div>
+                <span class="setting-value">Google Maps</span>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">預設音樂應用</div>
+                  <div class="setting-sub">支援媒體控制列同步</div>
+                </div>
+                <span class="setting-value">Spotify</span>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">開機自動啟動桌面</div>
+                  <div class="setting-sub">設為 Android 預設 Home Launcher</div>
+                </div>
+                <span class="setting-value">已啟用</span>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">外觀主題</div>
+                  <div class="setting-sub">可在實機自動隨時間切換日夜</div>
+                </div>
+                <span class="setting-value" id="settings-theme-val">Polestar · 夜間</span>
+              </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">神盾測速 HUD 模組</div>
+                  <div class="setting-sub">原 CarHudSpeedTrap 懸浮球與推播功能</div>
+                </div>
+                <span class="setting-value setting-value--muted">已停用</span>
+              </div>
+            </div>
+            <div class="overlay-footnote">此預覽僅展示極簡桌面介面，尚未修改 Android 實機程式碼。</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Studio Footer -->
+    <footer class="studio-footer">
+      <div class="notes-list">
+        <span>首頁保留 6 大核心卡片：Android Auto、地圖、Wi-Fi、YouTube、音樂、Facebook</span>
+        <span>Wi-Fi 卡片可直接點擊切換開關狀態</span>
+        <span>左下角媒體列可切換曲目與播放／暫停</span>
+      </div>
+      <span id="ratio-label">目前預覽：1920×720 超寬車機螢幕 (8:3)</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+
+      const themeNames = {
+        polestar: "Polestar",
+        carplay: "CarPlay",
+        tesla: "Tesla"
+      };
+
+      const modeNames = {
+        night: "夜間",
+        day: "日間"
+      };
+
+      const ratioLabels = {
+        "8-3": "目前預覽：1920×720 超寬車機螢幕 (8:3)",
+        "16-9": "目前預覽：1280×720 標準車機螢幕 (16:9)"
+      };
+
+      const tracks = [
+        { title: "深夜行車歌單", artist: "Lo-Fi Drive · Spotify" },
+        { title: "Coastal Highway", artist: "Nordic Synth · YT Music" },
+        { title: "雨夜城市漫遊", artist: "Midnight Jazz · Spotify" }
+      ];
+
+      const appMeta = {
+        aa: {
+          title: "Android Auto",
+          desc: "正在呼叫車機投屏接收端（ZLINK / AutoKit / CarLink），實機將直接切換至投屏畫面。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 20l8-4.2L20 20 12 3Z"/></svg>'
+        },
+        map: {
+          title: "Google Maps 地圖導航",
+          desc: "實機點擊後直接全螢幕啟動 Google Maps，方便出發前快速設定目的地。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></svg>'
+        },
+        yt: {
+          title: "YouTube 影音播放",
+          desc: "實機點擊後直接開啟 YouTube，供停車休息時觀看影片或播放背景音訊。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="M10.2 9.4 15.2 12l-5 2.6V9.4Z" fill="currentColor" stroke="none"/></svg>'
+        },
+        music: {
+          title: "音樂播放器",
+          desc: "實機點擊後開啟預設音樂應用（Spotify / YT Music），並與左下角控制列同步。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>'
+        },
+        fb: {
+          title: "Facebook",
+          desc: "實機點擊後開啟 Facebook 應用。",
+          svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.6 21v-8.1h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.6V3.5c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1v2.3H7.7v3.1h2.7V21h3.2Z"/></svg>'
+        },
+        ytmusic: {
+          title: "YT Music",
+          desc: "實機點擊後開啟 YouTube Music。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M10 9.2 15 12l-5 2.8V9.2Z" fill="currentColor" stroke="none"/></svg>'
+        },
+        browser: {
+          title: "瀏覽器",
+          desc: "實機點擊後開啟系統預設網頁瀏覽器。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+        },
+        bt: {
+          title: "藍牙配對",
+          desc: "實機點擊後開啟車機藍牙管理畫面。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>'
+        },
+        files: {
+          title: "檔案管理",
+          desc: "實機點擊後開啟車機檔案總管。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>'
+        },
+        system: {
+          title: "Android 系統設定",
+          desc: "實機點擊後開啟原生系統設定頁面。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>'
+        }
+      };
+
+      const clockTimeEl = document.getElementById("clock-time");
+      const clockDateEl = document.getElementById("clock-date");
+      const settingsThemeVal = document.getElementById("settings-theme-val");
+      const ratioLabel = document.getElementById("ratio-label");
+
+      const statusWifiEl = document.getElementById("status-wifi");
+      const statusWifiText = document.getElementById("status-wifi-text");
+      const tileWifi = document.getElementById("tile-wifi");
+      const tileWifiSub = document.getElementById("tile-wifi-sub");
+
+      const mediaTitle = document.getElementById("media-title");
+      const mediaArtist = document.getElementById("media-artist");
+      const btnPlay = document.getElementById("btn-play");
+      const iconPlayState = document.getElementById("icon-play-state");
+
+      const overlayLaunch = document.getElementById("overlay-launch");
+      const overlayDrawer = document.getElementById("overlay-drawer");
+      const overlaySettings = document.getElementById("overlay-settings");
+      const launchIcon = document.getElementById("launch-icon");
+      const launchTitle = document.getElementById("launch-title");
+      const launchDesc = document.getElementById("launch-desc");
+
+      const railHome = document.getElementById("rail-home");
+      const railDrawer = document.getElementById("rail-drawer");
+      const railSettings = document.getElementById("rail-settings");
+
+      let wifiEnabled = true;
+      let trackIndex = 0;
+      let isPlaying = true;
+
+      const weekdays = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mm = String(now.getMinutes()).padStart(2, "0");
+        clockTimeEl.textContent = hh + ":" + mm;
+        clockDateEl.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 " + weekdays[now.getDay()];
+      }
+
+      function updateSettingsThemeLabel() {
+        const t = root.getAttribute("data-theme") || "polestar";
+        const m = root.getAttribute("data-mode") || "night";
+        settingsThemeVal.textContent = themeNames[t] + " · " + modeNames[m];
+      }
+
+      function setSegmentedGroup(selector, attr, value) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute(attr) === value));
+        });
+      }
+
+      document.querySelectorAll("[data-set-theme]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-set-theme");
+          root.setAttribute("data-theme", val);
+          setSegmentedGroup("[data-set-theme]", "data-set-theme", val);
+          updateSettingsThemeLabel();
+        });
+      });
+
+      document.querySelectorAll("[data-set-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-set-mode");
+          root.setAttribute("data-mode", val);
+          setSegmentedGroup("[data-set-mode]", "data-set-mode", val);
+          updateSettingsThemeLabel();
+        });
+      });
+
+      document.querySelectorAll("[data-set-ratio]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-set-ratio");
+          root.setAttribute("data-ratio", val);
+          setSegmentedGroup("[data-set-ratio]", "data-set-ratio", val);
+          ratioLabel.textContent = ratioLabels[val];
+        });
+      });
+
+      /* Wi-Fi Live Toggle */
+      tileWifi.addEventListener("click", function () {
+        wifiEnabled = !wifiEnabled;
+        tileWifi.setAttribute("aria-pressed", String(wifiEnabled));
+        statusWifiEl.classList.toggle("is-off", !wifiEnabled);
+        if (wifiEnabled) {
+          statusWifiText.textContent = "手機熱點";
+          tileWifiSub.textContent = "已連線 · 手機熱點";
+        } else {
+          statusWifiText.textContent = "Wi-Fi 已關閉";
+          tileWifiSub.textContent = "已關閉";
+        }
+      });
+
+      /* Media Strip Controls */
+      function renderTrack() {
+        const track = tracks[trackIndex];
+        mediaTitle.textContent = track.title;
+        mediaArtist.textContent = track.artist;
+      }
+
+      function renderPlayState() {
+        btnPlay.setAttribute("aria-pressed", String(isPlaying));
+        btnPlay.setAttribute("aria-label", isPlaying ? "暫停" : "播放");
+        if (isPlaying) {
+          iconPlayState.innerHTML = '<rect x="6.5" y="5" width="4" height="14" rx="1.2"/><rect x="13.5" y="5" width="4" height="14" rx="1.2"/>';
+        } else {
+          iconPlayState.innerHTML = '<path d="M8 5.5 19 12 8 18.5V5.5Z"/>';
+        }
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", function () {
+        trackIndex = (trackIndex - 1 + tracks.length) % tracks.length;
+        renderTrack();
+      });
+
+      document.getElementById("btn-next").addEventListener("click", function () {
+        trackIndex = (trackIndex + 1) % tracks.length;
+        renderTrack();
+      });
+
+      btnPlay.addEventListener("click", function () {
+        isPlaying = !isPlaying;
+        renderPlayState();
+      });
+
+      /* Overlays */
+      function closeAllOverlays() {
+        overlayLaunch.classList.remove("is-open");
+        overlayDrawer.classList.remove("is-open");
+        overlaySettings.classList.remove("is-open");
+        railHome.setAttribute("aria-current", "page");
+        railDrawer.classList.remove("is-active");
+        railSettings.classList.remove("is-active");
+      }
+
+      function openLaunch(appKey) {
+        const info = appMeta[appKey];
+        if (!info) return;
+        closeAllOverlays();
+        launchIcon.innerHTML = info.svg;
+        launchTitle.textContent = "正在啟動 " + info.title;
+        launchDesc.textContent = info.desc;
+        overlayLaunch.classList.add("is-open");
+      }
+
+      document.querySelectorAll("[data-launch]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          openLaunch(btn.getAttribute("data-launch"));
+        });
+      });
+
+      railHome.addEventListener("click", closeAllOverlays);
+
+      railDrawer.addEventListener("click", function () {
+        const willOpen = !overlayDrawer.classList.contains("is-open");
+        closeAllOverlays();
+        if (willOpen) {
+          overlayDrawer.classList.add("is-open");
+          railHome.removeAttribute("aria-current");
+          railDrawer.classList.add("is-active");
+        }
+      });
+
+      railSettings.addEventListener("click", function () {
+        const willOpen = !overlaySettings.classList.contains("is-open");
+        closeAllOverlays();
+        if (willOpen) {
+          overlaySettings.classList.add("is-open");
+          railHome.removeAttribute("aria-current");
+          railSettings.classList.add("is-active");
+        }
+      });
+
+      document.querySelectorAll("[data-close-overlay]").forEach(function (btn) {
+        btn.addEventListener("click", closeAllOverlays);
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeAllOverlays();
+        }
+      });
+
+      updateClock();
+      updateSettingsThemeLabel();
+      setInterval(updateClock, 1000);
+    })();
+  </script>
+</body>
+</html>
