@@ -140,178 +140,181 @@
             android:paddingBottom="20dp"
             android:weightSum="100">
 
-            <!-- Left Telemetry Column (42%) -->
+            <!-- Left Telemetry Column (38%) -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="42"
+                android:layout_weight="38"
                 android:orientation="vertical"
                 android:paddingEnd="18dp">
 
-                <!-- Top Compact Header Row: Clock + Date + Wi-Fi Status -->
+                <!-- Top Status Row: Wi-Fi -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:orientation="horizontal">
 
-                    <TextView
-                        android:id="@+id/tv_clock_time"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-medium"
-                        android:includeFontPadding="false"
-                        android:letterSpacing="-0.02"
-                        android:text="12:00"
-                        android:textColor="#F2F5FA"
-                        android:textSize="26sp" />
-
-                    <TextView
-                        android:id="@+id/tv_clock_date"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="12月28日 星期一"
-                        android:textColor="#98A2B3"
-                        android:textSize="13sp" />
-
                     <ImageView
                         android:id="@+id/iv_status_wifi"
                         android:layout_width="16dp"
                         android:layout_height="16dp"
-                        android:layout_marginStart="8dp"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_tesla_wifi"
                         app:tint="#DCE4F2" />
 
                     <TextView
                         android:id="@+id/tv_status_wifi"
-                        android:layout_width="wrap_content"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
                         android:ellipsize="end"
-                        android:maxEms="8"
                         android:maxLines="1"
                         android:text="Wi-Fi"
                         android:textColor="#F2F5FA"
-                        android:textSize="12.5sp" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
-                <!-- Hero Horizontal Side-by-Side SpeedTrap & GPS Speedometer Card -->
+                <!-- Clean Balanced Clock Block -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:gravity="center_vertical"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_clock_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="sans-serif-light"
+                        android:includeFontPadding="false"
+                        android:letterSpacing="-0.03"
+                        android:text="12:00"
+                        android:textColor="#F2F5FA"
+                        android:textSize="44sp" />
+
+                    <TextView
+                        android:id="@+id/tv_clock_date"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="12月28日 星期一"
+                        android:textColor="#98A2B3"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <!-- Compact SpeedTrap & GPS Speedometer Card (Horizontal / Stacked selectable) -->
                 <LinearLayout
                     android:id="@+id/card_speedtrap"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_marginTop="12dp"
+                    android:layout_height="wrap_content"
                     android:layout_marginBottom="12dp"
-                    android:layout_weight="1"
                     android:background="@drawable/bg_tesla_tile_night"
+                    android:gravity="center_vertical"
                     android:orientation="horizontal"
-                    android:padding="16dp"
-                    android:weightSum="100">
+                    android:padding="14dp">
 
-                    <!-- Left Pane: Huge GPS Speedometer (52%) -->
+                    <!-- Speedometer Pane (tap to open 神盾 App / grant permission) -->
                     <LinearLayout
                         android:id="@+id/pane_speedometer"
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="52"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
                         android:clickable="true"
                         android:focusable="true"
-                        android:gravity="center_vertical"
                         android:orientation="vertical">
 
-                        <androidx.appcompat.widget.AppCompatTextView
-                            android:id="@+id/tv_speedtrap_speed"
+                        <LinearLayout
                             android:layout_width="match_parent"
-                            android:layout_height="78dp"
-                            android:fontFamily="sans-serif-light"
-                            android:gravity="start|bottom"
-                            android:includeFontPadding="false"
-                            android:letterSpacing="-0.04"
-                            android:maxLines="1"
-                            android:text="--"
-                            android:textColor="#F2F5FA"
-                            android:textSize="68sp"
-                            app:autoSizeMaxTextSize="76sp"
-                            app:autoSizeMinTextSize="40sp"
-                            app:autoSizeTextType="uniform" />
-
-                        <TextView
-                            android:id="@+id/tv_speedtrap_unit"
-                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="km/h"
-                            android:textColor="#98A2B3"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
+                            android:gravity="bottom"
+                            android:orientation="horizontal">
+
+                            <androidx.appcompat.widget.AppCompatTextView
+                                android:id="@+id/tv_speedtrap_speed"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-light"
+                                android:includeFontPadding="false"
+                                android:letterSpacing="-0.04"
+                                android:maxLines="1"
+                                android:text="--"
+                                android:textColor="#F2F5FA"
+                                android:textSize="52sp" />
+
+                            <TextView
+                                android:id="@+id/tv_speedtrap_unit"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="6dp"
+                                android:layout_marginBottom="6dp"
+                                android:text="km/h"
+                                android:textColor="#98A2B3"
+                                android:textSize="13sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/tv_speedtrap_status"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
+                            android:layout_marginTop="4dp"
                             android:ellipsize="end"
-                            android:maxLines="2"
-                            android:text="GPS 巡航中 · 前方無測速"
+                            android:maxLines="1"
+                            android:text="前方無測速"
                             android:textColor="#98A2B3"
-                            android:textSize="13sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
 
-                    <!-- Vertical Inner Hairline Divider -->
+                    <!-- Inner Hairline Divider -->
                     <View
                         android:id="@+id/divider_speedtrap_inner"
                         android:layout_width="1dp"
-                        android:layout_height="match_parent"
-                        android:layout_marginStart="14dp"
-                        android:layout_marginEnd="14dp"
+                        android:layout_height="56dp"
+                        android:layout_marginStart="12dp"
+                        android:layout_marginEnd="12dp"
                         android:background="#1ADCE4F2" />
 
-                    <!-- Right Pane: Large 神盾 Start/Stop Controls (48%) -->
+                    <!-- Slim Control Pane -->
                     <LinearLayout
                         android:id="@+id/pane_speedtrap_controls"
-                        android:layout_width="0dp"
-                        android:layout_height="match_parent"
-                        android:layout_weight="48"
-                        android:gravity="center_vertical"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end|center_vertical"
                         android:orientation="vertical">
 
                         <LinearLayout
                             android:id="@+id/row_speedtrap_header"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:gravity="center_vertical"
                             android:orientation="horizontal">
 
                             <ImageView
                                 android:id="@+id/iv_speedtrap_icon"
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
+                                android:layout_width="16dp"
+                                android:layout_height="16dp"
                                 android:contentDescription="@null"
                                 android:src="@drawable/ic_tesla_shield"
                                 app:tint="#DCE4F2" />
 
                             <TextView
                                 android:id="@+id/tv_speedtrap_title"
-                                android:layout_width="0dp"
+                                android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginStart="8dp"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:text="神盾測速"
+                                android:layout_marginStart="5dp"
+                                android:text="神盾"
                                 android:textColor="#F2F5FA"
-                                android:textSize="16sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
 
                             <ImageButton
                                 android:id="@+id/btn_switch_speedtrap_layout"
-                                android:layout_width="32dp"
-                                android:layout_height="32dp"
+                                android:layout_width="28dp"
+                                android:layout_height="28dp"
+                                android:layout_marginStart="4dp"
                                 android:background="@drawable/bg_tesla_rail_ripple"
                                 android:contentDescription="切換水平並列或上下顯示"
                                 android:scaleType="centerInside"
@@ -319,56 +322,21 @@
                                 app:tint="#98A2B3" />
                         </LinearLayout>
 
-                        <TextView
-                            android:id="@+id/tv_speedtrap_badge"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:background="@drawable/bg_tesla_btn_subtle_night"
+                        <Button
+                            android:id="@+id/btn_toggle_speedtrap"
+                            android:layout_width="84dp"
+                            android:layout_height="34dp"
+                            android:layout_marginTop="8dp"
+                            android:background="@drawable/bg_tesla_btn_primary_night"
+                            android:minHeight="0dp"
+                            android:minWidth="0dp"
                             android:paddingStart="10dp"
-                            android:paddingTop="3dp"
                             android:paddingEnd="10dp"
-                            android:paddingBottom="3dp"
-                            android:text="監控中"
-                            android:textColor="#DCE4F2"
-                            android:textSize="11.5sp"
+                            android:text="ON"
+                            android:textAllCaps="false"
+                            android:textColor="#111317"
+                            android:textSize="13sp"
                             android:textStyle="bold" />
-
-                        <View
-                            android:id="@+id/spacer_speedtrap_controls"
-                            android:layout_width="1dp"
-                            android:layout_height="0dp"
-                            android:layout_weight="1"
-                            android:minHeight="10dp" />
-
-                        <LinearLayout
-                            android:id="@+id/row_speedtrap_buttons"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="vertical">
-
-                            <Button
-                                android:id="@+id/btn_toggle_speedtrap"
-                                android:layout_width="match_parent"
-                                android:layout_height="52dp"
-                                android:background="@drawable/bg_tesla_btn_primary_night"
-                                android:text="已啟動 · 關閉"
-                                android:textAllCaps="false"
-                                android:textColor="#111317"
-                                android:textSize="14.5sp"
-                                android:textStyle="bold" />
-
-                            <Button
-                                android:id="@+id/btn_open_speedtrap_app"
-                                android:layout_width="match_parent"
-                                android:layout_height="38dp"
-                                android:layout_marginTop="8dp"
-                                android:background="@drawable/bg_tesla_btn_subtle_night"
-                                android:text="開啟神盾 App"
-                                android:textAllCaps="false"
-                                android:textColor="#F2F5FA"
-                                android:textSize="12.5sp" />
-                        </LinearLayout>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -455,11 +423,11 @@
                 android:layout_marginEnd="20dp"
                 android:background="#1ADCE4F2" />
 
-            <!-- Right 3x2 Tesla Bento Grid (58%) -->
+            <!-- Right 3x2 Tesla Bento Grid (62%) -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="58"
+                android:layout_weight="62"
                 android:orientation="vertical"
                 android:weightSum="2">
 

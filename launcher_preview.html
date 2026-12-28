@@ -527,7 +527,7 @@
     /* ---------------- Main Workspace Grid ---------------- */
     .launcher-body {
       display: grid;
-      grid-template-columns: minmax(320px, 42%) minmax(0, 1fr);
+      grid-template-columns: minmax(290px, 38%) minmax(0, 1fr);
       gap: clamp(18px, 2.2vw, 32px);
       padding: clamp(20px, 2.4vw, 34px) clamp(22px, 2.6vw, 38px);
       min-height: 0;
@@ -587,32 +587,25 @@
       flex-shrink: 0;
     }
 
-    .hero-top-row {
+    .clock-block {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .clock-inline {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 10px;
-      min-width: 0;
+      flex-direction: column;
+      gap: 4px;
+      margin: auto 0;
+      padding: 10px 0;
     }
 
     .clock-time {
-      font-size: clamp(24px, 2.3vw, 32px);
-      font-weight: 500;
-      line-height: 1;
-      letter-spacing: -0.03em;
+      font-size: clamp(42px, 4.4vw, 62px);
+      font-weight: 300;
+      line-height: 0.96;
+      letter-spacing: -0.035em;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
 
     .clock-date {
-      font-size: clamp(12px, 1vw, 14px);
+      font-size: clamp(13px, 1.05vw, 15px);
       font-weight: 400;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -620,26 +613,23 @@
       text-overflow: ellipsis;
     }
 
-    /* Hero Horizontal Side-by-Side SpeedTrap & GPS Speedometer Card */
+    /* Compact SpeedTrap & GPS Speedometer Card */
     .speedtrap-card {
-      flex: 1;
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) 1px minmax(0, 0.95fr);
-      gap: clamp(12px, 1.3vw, 18px);
+      display: flex;
       align-items: center;
-      padding: clamp(16px, 1.8vw, 24px);
-      margin: 14px 0;
+      gap: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
       border-radius: var(--radius-tile);
       background-color: var(--tile-bg);
       border: 1px solid var(--tile-border);
       box-shadow: inset 0 1px 0 var(--tile-highlight);
       transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
       min-width: 0;
-      min-height: 0;
     }
 
     .speedtrap-card.is-off {
-      opacity: 0.78;
+      opacity: 0.72;
     }
 
     .speedtrap-card.is-alert {
@@ -648,20 +638,25 @@
     }
 
     .speedtrap-speed-pane {
+      flex: 1;
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: flex-start;
       text-align: left;
       min-width: 0;
-      height: 100%;
+    }
+
+    .speedtrap-speed-row {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
     }
 
     .speedtrap-speed {
-      font-size: clamp(54px, 5.4vw, 84px);
+      font-size: clamp(42px, 4.1vw, 58px);
       font-weight: 300;
-      line-height: 0.92;
-      letter-spacing: -0.045em;
+      line-height: 0.94;
+      letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
@@ -675,8 +670,7 @@
     }
 
     .speedtrap-unit {
-      margin-top: 4px;
-      font-size: clamp(13px, 1.05vw, 15px);
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-secondary);
     }
@@ -690,14 +684,13 @@
     }
 
     .speedtrap-status {
-      margin-top: 10px;
-      font-size: clamp(12px, 0.98vw, 13.5px);
-      line-height: 1.35;
+      margin-top: 4px;
+      font-size: 12px;
       color: var(--text-secondary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
+      white-space: nowrap;
       overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .speedtrap-card.is-alert .speedtrap-status {
@@ -711,29 +704,35 @@
 
     .speedtrap-inner-divider {
       width: 1px;
-      height: 100%;
+      height: 54px;
       background-color: var(--divider);
+      flex-shrink: 0;
     }
 
     .speedtrap-control-pane {
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       justify-content: center;
-      height: 100%;
-      min-width: 0;
       gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .speedtrap-control-header {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .speedtrap-title-wrap {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      min-width: 0;
+      gap: 5px;
     }
 
     .speedtrap-icon {
-      width: 22px;
-      height: 22px;
+      width: 16px;
+      height: 16px;
       color: var(--accent);
       flex-shrink: 0;
     }
@@ -747,99 +746,20 @@
     }
 
     .speedtrap-title {
-      font-size: clamp(15px, 1.3vw, 18px);
+      font-size: 13px;
       font-weight: 600;
       color: var(--text-primary);
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    .speedtrap-badge {
-      align-self: flex-start;
-      padding: 4px 10px;
-      border-radius: var(--radius-btn);
-      background-color: var(--control-bg);
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .speedtrap-card.is-alert .speedtrap-badge {
-      color: var(--alert-fg);
-    }
-
-    .speedtrap-card.is-off .speedtrap-badge {
-      color: var(--text-tertiary);
-    }
-
-    .speedtrap-spacer {
-      flex: 1;
-      min-height: 4px;
-    }
-
-    .speedtrap-primary-btn {
-      width: 100%;
-      min-height: clamp(46px, 4.4vw, 56px);
-      padding: 0 14px;
-      border-radius: 12px;
-      background-color: var(--accent);
-      color: var(--accent-text);
-      font-size: clamp(13.5px, 1.12vw, 15.5px);
-      font-weight: 600;
-      white-space: nowrap;
-      transition: background-color 180ms var(--ease-out), opacity 160ms var(--ease-out), transform 140ms var(--ease-out);
-    }
-
-    .speedtrap-primary-btn:hover {
-      opacity: 0.90;
-    }
-
-    .speedtrap-primary-btn:active {
-      transform: scale(0.97);
-    }
-
-    .speedtrap-primary-btn[aria-pressed="false"] {
-      background-color: var(--control-bg-hover);
-      color: var(--text-primary);
-      border: 1px solid var(--tile-border-hover);
-    }
-
-    .speedtrap-card.is-alert .speedtrap-primary-btn[aria-pressed="true"] {
-      background-color: var(--alert-fg);
-      color: var(--accent-text);
-    }
-
-    .speedtrap-secondary-btn {
-      width: 100%;
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 10px;
-      background-color: var(--control-bg);
-      color: var(--text-primary);
-      font-size: 12.5px;
-      font-weight: 500;
-      white-space: nowrap;
-      transition: background-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
-    }
-
-    .speedtrap-secondary-btn:hover {
-      background-color: var(--control-bg-hover);
-    }
-
-    .speedtrap-control-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
+    .speedtrap-card.is-off .speedtrap-title {
+      color: var(--text-secondary);
     }
 
     .speedtrap-layout-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
       display: grid;
       place-items: center;
       color: var(--text-secondary);
@@ -853,27 +773,47 @@
     }
 
     .speedtrap-layout-btn svg {
-      width: 16px;
-      height: 16px;
+      width: 14px;
+      height: 14px;
     }
 
-    .speedtrap-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .speedtrap-primary-btn {
+      min-width: 82px;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-out), opacity 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .speedtrap-primary-btn:hover {
+      opacity: 0.90;
+    }
+
+    .speedtrap-primary-btn:active {
+      transform: scale(0.96);
+    }
+
+    .speedtrap-primary-btn[aria-pressed="false"] {
+      background-color: var(--control-bg-hover);
+      color: var(--text-primary);
+      border: 1px solid var(--tile-border-hover);
+    }
+
+    .speedtrap-card.is-alert .speedtrap-primary-btn[aria-pressed="true"] {
+      background-color: var(--alert-fg);
+      color: var(--accent-text);
     }
 
     /* Non-parallel stacked layout mode (optional) */
     html[data-speedtrap-layout="vertical"] .speedtrap-card {
-      display: flex;
       flex-direction: column;
       align-items: stretch;
       gap: 10px;
-    }
-
-    html[data-speedtrap-layout="vertical"] .speedtrap-speed-pane {
-      flex: 1;
-      height: auto;
     }
 
     html[data-speedtrap-layout="vertical"] .speedtrap-inner-divider {
@@ -882,32 +822,15 @@
     }
 
     html[data-speedtrap-layout="vertical"] .speedtrap-control-pane {
-      height: auto;
-      gap: 8px;
-    }
-
-    html[data-speedtrap-layout="vertical"] .speedtrap-spacer {
-      display: none;
-    }
-
-    html[data-speedtrap-layout="vertical"] .speedtrap-buttons {
       flex-direction: row;
-      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
     }
 
     html[data-speedtrap-layout="vertical"] .speedtrap-primary-btn {
-      flex: 1.35;
-      min-height: 44px;
-    }
-
-    html[data-speedtrap-layout="vertical"] .speedtrap-secondary-btn {
-      flex: 1;
-      height: 44px;
-    }
-
-    .speedtrap-card.is-off .speedtrap-secondary-btn {
-      opacity: 0.60;
-      color: var(--text-secondary);
+      min-width: 76px;
+      height: 32px;
     }
 
     /* Hairline-separated media strip (no nested card) */
@@ -1526,13 +1449,8 @@
           <div class="launcher-body">
             <!-- Left Hero Column -->
             <section class="hero-column" aria-label="時間與媒體資訊">
-              <!-- Top Compact Header Row: Clock + Date + Wi-Fi -->
-              <div class="hero-top-row">
-                <div class="clock-inline">
-                  <div class="clock-time" id="clock-time">11:52</div>
-                  <div class="clock-date" id="clock-date">12月28日 星期一</div>
-                </div>
-
+              <!-- Top Status Row -->
+              <div class="status-row">
                 <div class="status-wifi" id="status-wifi">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M5 12.6a10 10 0 0 1 14 0" />
@@ -1543,12 +1461,20 @@
                 </div>
               </div>
 
-              <!-- Hero Horizontal Side-by-Side SpeedTrap & GPS Speedometer Card -->
+              <!-- Balanced Clock Block -->
+              <div class="clock-block">
+                <div class="clock-time" id="clock-time">11:52</div>
+                <div class="clock-date" id="clock-date">12月28日 星期一</div>
+              </div>
+
+              <!-- Compact SpeedTrap & GPS Speedometer Card -->
               <div class="speedtrap-card" id="card-speedtrap" aria-label="神盾測速儀表">
                 <button class="speedtrap-speed-pane" type="button" id="pane-speedometer" aria-label="開啟神盾測速照相">
-                  <span class="speedtrap-speed" id="speedtrap-speed">62</span>
-                  <span class="speedtrap-unit">km/h</span>
-                  <span class="speedtrap-status" id="speedtrap-status">GPS 巡航中 · 前方無測速</span>
+                  <span class="speedtrap-speed-row">
+                    <span class="speedtrap-speed" id="speedtrap-speed">62</span>
+                    <span class="speedtrap-unit">km/h</span>
+                  </span>
+                  <span class="speedtrap-status" id="speedtrap-status">前方無測速</span>
                 </button>
 
                 <span class="speedtrap-inner-divider" aria-hidden="true"></span>
@@ -1560,7 +1486,7 @@
                         <path d="M12 3 4.5 6.2v5.4c0 5 3.2 8.7 7.5 10.4 4.3-1.7 7.5-5.4 7.5-10.4V6.2L12 3Z" />
                         <path d="m9.5 12.2 1.8 1.8 3.5-3.6" />
                       </svg>
-                      <span class="speedtrap-title">神盾測速</span>
+                      <span class="speedtrap-title">神盾</span>
                     </div>
                     <button class="speedtrap-layout-btn" type="button" id="btn-card-layout-toggle" title="切換水平並列 / 上下獨立" aria-label="切換水平並列或上下獨立顯示">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
@@ -1569,12 +1495,7 @@
                       </svg>
                     </button>
                   </div>
-                  <span class="speedtrap-badge" id="speedtrap-badge">監控中</span>
-                  <div class="speedtrap-spacer" aria-hidden="true"></div>
-                  <div class="speedtrap-buttons">
-                    <button class="speedtrap-primary-btn" type="button" id="toggle-speedtrap" aria-pressed="true">已啟動 · 關閉</button>
-                    <button class="speedtrap-secondary-btn" type="button" id="btn-open-speedtrap">開啟神盾 App</button>
-                  </div>
+                  <button class="speedtrap-primary-btn" type="button" id="toggle-speedtrap" aria-pressed="true">ON</button>
                 </div>
               </div>
 
@@ -1943,10 +1864,8 @@
       const cardSpeedTrap = document.getElementById("card-speedtrap");
       const paneSpeedometer = document.getElementById("pane-speedometer");
       const toggleSpeedTrap = document.getElementById("toggle-speedtrap");
-      const btnOpenSpeedTrap = document.getElementById("btn-open-speedtrap");
       const btnCardLayoutToggle = document.getElementById("btn-card-layout-toggle");
       const speedTrapSpeedEl = document.getElementById("speedtrap-speed");
-      const speedTrapBadgeEl = document.getElementById("speedtrap-badge");
       const speedTrapStatusEl = document.getElementById("speedtrap-status");
       const btnSimAlert = document.getElementById("btn-sim-alert");
 
@@ -2053,23 +1972,20 @@
 
         if (!speedTrapEnabled) {
           speedTrapSpeedEl.textContent = "--";
-          speedTrapBadgeEl.textContent = "已關閉";
-          speedTrapStatusEl.textContent = "神盾測速已關閉";
-          toggleSpeedTrap.textContent = "啟動神盾";
+          speedTrapStatusEl.textContent = "已關閉";
+          toggleSpeedTrap.textContent = "OFF";
           settingsSpeedTrapVal.textContent = "已停用";
           settingsSpeedTrapVal.classList.add("setting-value--muted");
         } else if (speedTrapAlert) {
           speedTrapSpeedEl.textContent = "68";
-          speedTrapBadgeEl.textContent = "測速警報";
-          speedTrapStatusEl.textContent = "固定測速 · 前方 320m · 限速 60";
-          toggleSpeedTrap.textContent = "警報中 · 關閉";
+          speedTrapStatusEl.textContent = "固定測速 320m · 限速 60";
+          toggleSpeedTrap.textContent = "警報";
           settingsSpeedTrapVal.textContent = "已啟用 · 測速警報中";
           settingsSpeedTrapVal.classList.remove("setting-value--muted");
         } else {
           speedTrapSpeedEl.textContent = "62";
-          speedTrapBadgeEl.textContent = "監控中";
-          speedTrapStatusEl.textContent = "GPS 巡航中 · 前方無測速";
-          toggleSpeedTrap.textContent = "已啟動 · 關閉";
+          speedTrapStatusEl.textContent = "前方無測速";
+          toggleSpeedTrap.textContent = "ON";
           settingsSpeedTrapVal.textContent = "已啟用 · 監控中";
           settingsSpeedTrapVal.classList.remove("setting-value--muted");
         }
@@ -2084,10 +2000,6 @@
       });
 
       paneSpeedometer.addEventListener("click", function () {
-        openLaunch("speedtrap");
-      });
-
-      btnOpenSpeedTrap.addEventListener("click", function () {
         openLaunch("speedtrap");
       });
 
