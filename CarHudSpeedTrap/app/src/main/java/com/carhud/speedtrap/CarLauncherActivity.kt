@@ -78,15 +78,16 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvClockDate: TextView
 
     private lateinit var cardSpeedTrap: LinearLayout
+    private lateinit var containerSpeedTrapBody: LinearLayout
     private lateinit var paneSpeedometer: LinearLayout
-    private lateinit var paneSpeedTrapControls: LinearLayout
-    private lateinit var rowSpeedTrapHeader: LinearLayout
+    private lateinit var paneCameraInfo: LinearLayout
     private lateinit var btnSwitchSpeedTrapLayout: ImageButton
     private lateinit var dividerSpeedTrapInner: View
     private lateinit var ivSpeedTrapIcon: ImageView
     private lateinit var tvSpeedTrapTitle: TextView
     private lateinit var tvSpeedTrapSpeed: TextView
     private lateinit var tvSpeedTrapUnit: TextView
+    private lateinit var tvCameraDistance: TextView
     private lateinit var btnToggleSpeedTrap: Button
     private lateinit var tvSpeedTrapStatus: TextView
 
@@ -231,15 +232,16 @@ class CarLauncherActivity : AppCompatActivity() {
         tvClockDate = findViewById(R.id.tv_clock_date)
 
         cardSpeedTrap = findViewById(R.id.card_speedtrap)
+        containerSpeedTrapBody = findViewById(R.id.container_speedtrap_body)
         paneSpeedometer = findViewById(R.id.pane_speedometer)
-        paneSpeedTrapControls = findViewById(R.id.pane_speedtrap_controls)
-        rowSpeedTrapHeader = findViewById(R.id.row_speedtrap_header)
+        paneCameraInfo = findViewById(R.id.pane_camera_info)
         btnSwitchSpeedTrapLayout = findViewById(R.id.btn_switch_speedtrap_layout)
         dividerSpeedTrapInner = findViewById(R.id.divider_speedtrap_inner)
         ivSpeedTrapIcon = findViewById(R.id.iv_speedtrap_icon)
         tvSpeedTrapTitle = findViewById(R.id.tv_speedtrap_title)
         tvSpeedTrapSpeed = findViewById(R.id.tv_speedtrap_speed)
         tvSpeedTrapUnit = findViewById(R.id.tv_speedtrap_unit)
+        tvCameraDistance = findViewById(R.id.tv_camera_distance)
         btnToggleSpeedTrap = findViewById(R.id.btn_toggle_speedtrap)
         tvSpeedTrapStatus = findViewById(R.id.tv_speedtrap_status)
 
@@ -321,9 +323,10 @@ class CarLauncherActivity : AppCompatActivity() {
         railDrawer.setOnClickListener { toggleOverlay(overlayDrawer) }
         railSettings.setOnClickListener { toggleOverlay(overlaySettings) }
 
-        // Compact SpeedTrap & GPS Speedometer Controls
+        // Telemetry-First SpeedTrap & GPS Speedometer Controls
         btnToggleSpeedTrap.setOnClickListener { toggleSpeedTrapModule() }
         paneSpeedometer.setOnClickListener { onSpeedTrapCardClicked() }
+        paneCameraInfo.setOnClickListener { onSpeedTrapCardClicked() }
         btnSwitchSpeedTrapLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
 
         // Media strip controls
@@ -607,53 +610,47 @@ class CarLauncherActivity : AppCompatActivity() {
 
     private fun applySpeedTrapLayoutMode() {
         if (isSpeedTrapHorizontal) {
-            cardSpeedTrap.orientation = LinearLayout.HORIZONTAL
-            cardSpeedTrap.gravity = Gravity.CENTER_VERTICAL
+            containerSpeedTrapBody.orientation = LinearLayout.HORIZONTAL
+            containerSpeedTrapBody.weightSum = 100f
 
             paneSpeedometer.layoutParams = LinearLayout.LayoutParams(
                 0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                52f
             )
 
             dividerSpeedTrapInner.layoutParams = LinearLayout.LayoutParams(
                 dp(1),
-                dp(56)
+                ViewGroup.LayoutParams.MATCH_PARENT
             ).apply {
                 marginStart = dp(12)
                 marginEnd = dp(12)
-                topMargin = 0
-                bottomMargin = 0
+                topMargin = dp(6)
+                bottomMargin = dp(6)
             }
 
-            paneSpeedTrapControls.orientation = LinearLayout.VERTICAL
-            paneSpeedTrapControls.gravity = Gravity.END or Gravity.CENTER_VERTICAL
-            paneSpeedTrapControls.layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+            paneCameraInfo.layoutParams = LinearLayout.LayoutParams(
+                0,
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                48f
             )
 
-            rowSpeedTrapHeader.layoutParams = LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-
-            btnToggleSpeedTrap.layoutParams = LinearLayout.LayoutParams(
-                dp(84),
-                dp(34)
-            ).apply {
-                topMargin = dp(8)
-                marginStart = 0
+            tvSpeedTrapSpeed.layoutParams = (tvSpeedTrapSpeed.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(76)
+            }
+            tvCameraDistance.layoutParams = (tvCameraDistance.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(52)
             }
 
             tvSetLayoutSub.text = "目前：水平並列顯示"
         } else {
-            cardSpeedTrap.orientation = LinearLayout.VERTICAL
-            cardSpeedTrap.gravity = Gravity.NO_GRAVITY
+            containerSpeedTrapBody.orientation = LinearLayout.VERTICAL
+            containerSpeedTrapBody.weightSum = 100f
 
             paneSpeedometer.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
+                0,
+                56f
             )
 
             dividerSpeedTrapInner.layoutParams = LinearLayout.LayoutParams(
@@ -662,29 +659,21 @@ class CarLauncherActivity : AppCompatActivity() {
             ).apply {
                 marginStart = 0
                 marginEnd = 0
-                topMargin = dp(10)
-                bottomMargin = dp(10)
+                topMargin = dp(8)
+                bottomMargin = dp(8)
             }
 
-            paneSpeedTrapControls.orientation = LinearLayout.HORIZONTAL
-            paneSpeedTrapControls.gravity = Gravity.CENTER_VERTICAL
-            paneSpeedTrapControls.layoutParams = LinearLayout.LayoutParams(
+            paneCameraInfo.layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT
-            )
-
-            rowSpeedTrapHeader.layoutParams = LinearLayout.LayoutParams(
                 0,
-                ViewGroup.LayoutParams.WRAP_CONTENT,
-                1f
+                44f
             )
 
-            btnToggleSpeedTrap.layoutParams = LinearLayout.LayoutParams(
-                dp(78),
-                dp(32)
-            ).apply {
-                topMargin = 0
-                marginStart = dp(8)
+            tvSpeedTrapSpeed.layoutParams = (tvSpeedTrapSpeed.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(68)
+            }
+            tvCameraDistance.layoutParams = (tvCameraDistance.layoutParams as LinearLayout.LayoutParams).apply {
+                height = dp(40)
             }
 
             tvSetLayoutSub.text = "目前：上下獨立顯示（不並列）"
@@ -817,8 +806,10 @@ class CarLauncherActivity : AppCompatActivity() {
             tvSpeedTrapSpeed.setTextColor(textTertiary)
             tvSpeedTrapSpeed.text = "--"
             tvSpeedTrapUnit.setTextColor(textTertiary)
+            tvCameraDistance.setTextColor(textTertiary)
+            tvCameraDistance.text = "已關閉"
             tvSpeedTrapStatus.setTextColor(textTertiary)
-            tvSpeedTrapStatus.text = "已關閉"
+            tvSpeedTrapStatus.text = "點擊右上角開啟"
 
             btnToggleSpeedTrap.setBackgroundResource(
                 if (isDayMode) R.drawable.bg_tesla_btn_off_day else R.drawable.bg_tesla_btn_off_night
@@ -844,12 +835,18 @@ class CarLauncherActivity : AppCompatActivity() {
             tvSpeedTrapSpeed.text = "$effectiveSpeed"
             tvSpeedTrapUnit.setTextColor(alertFg)
 
-            val parts = ArrayList<String>()
-            if (data.camType.isNotBlank()) parts.add(data.camType)
-            if (data.distanceMeters > 0) parts.add("${data.distanceMeters}m")
-            if (data.speedLimit > 0) parts.add("限速 ${data.speedLimit}")
+            tvCameraDistance.setTextColor(alertFg)
+            tvCameraDistance.text = if (data.distanceMeters > 0) "${data.distanceMeters}m" else "限速 ${data.speedLimit}"
+
             tvSpeedTrapStatus.setTextColor(alertText)
-            tvSpeedTrapStatus.text = parts.joinToString(" · ")
+            tvSpeedTrapStatus.text = when {
+                data.speedLimit > 0 && data.distanceMeters > 0 -> {
+                    val cam = data.camType.ifBlank { "測速照相" }
+                    "限速 ${data.speedLimit} · $cam"
+                }
+                data.camType.isNotBlank() -> data.camType
+                else -> "測速照相"
+            }
 
             btnToggleSpeedTrap.setBackgroundResource(R.drawable.bg_tesla_btn_alert)
             btnToggleSpeedTrap.setTextColor(0xFF111317.toInt())
@@ -861,11 +858,14 @@ class CarLauncherActivity : AppCompatActivity() {
             tvSpeedTrapSpeed.text = if (GpsSpeedManager.isGpsActive || effectiveSpeed > 0) "$effectiveSpeed" else "0"
             tvSpeedTrapUnit.setTextColor(textSecondary)
 
+            tvCameraDistance.setTextColor(textPrimary)
+            tvCameraDistance.text = if (hasNotif) "無測速" else "待授權"
+
             tvSpeedTrapStatus.setTextColor(textSecondary)
             tvSpeedTrapStatus.text = if (hasNotif) {
-                "前方無測速"
+                "前方路況順暢"
             } else {
-                "點擊時速開啟權限"
+                "點擊開啟通知權限"
             }
 
             btnToggleSpeedTrap.setBackgroundResource(
