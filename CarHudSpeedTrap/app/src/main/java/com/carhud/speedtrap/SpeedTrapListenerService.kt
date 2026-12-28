@@ -205,6 +205,10 @@ class SpeedTrapListenerService : NotificationListenerService() {
     }
 
     private fun checkSpeedTrapHealthAndAutoHeal() {
+        val prefs = getSharedPreferences(BootReceiver.PREF_NAME, Context.MODE_PRIVATE)
+        if (!prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)) {
+            return
+        }
         val now = System.currentTimeMillis()
         val currentSpeed = GpsSpeedManager.currentGpsSpeed
         // 車速 >= 20 km/h 且超過 3 分鐘 (180s) 完全未收到神盾通知，代表神盾已在背景被砍或凍結

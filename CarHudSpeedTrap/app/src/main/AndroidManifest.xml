@@ -34,15 +34,28 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar">
 
-        <!-- 設定與控制主頁面 -->
+        <!-- Tesla 極簡車機桌面 (預設 HOME Launcher) -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name=".CarLauncherActivity"
+            android:clearTaskOnLaunch="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|uiMode"
+            android:exported="true"
+            android:label="極簡車機桌面"
+            android:launchMode="singleTask"
+            android:screenOrientation="sensorLandscape"
+            android:stateNotNeeded="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 設定與神盾診斷進階控制台 (由桌面設定內開啟) -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false" />
 
         <!-- 神盾通知監聽服務 -->
         <service
