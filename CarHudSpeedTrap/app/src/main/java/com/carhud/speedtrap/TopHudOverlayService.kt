@@ -77,7 +77,7 @@ class TopHudOverlayService : Service() {
          */
         fun startIfEnabled(context: Context) {
             val prefs = context.getSharedPreferences("carhud_prefs", Context.MODE_PRIVATE)
-            val autoStartHud = prefs.getBoolean(BootReceiver.KEY_AUTO_START_HUD, true)
+            val autoStartHud = prefs.getBoolean(BootReceiver.KEY_AUTO_START_HUD, false)
             if (!autoStartHud) return
 
             val canDraw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

@@ -50,14 +50,12 @@ class CarBluetoothReceiver : BroadcastReceiver() {
                 // 1. 自動開啟 Wi-Fi (以利連線手機熱點)
                 QuickSwitchHelper.toggleWifi(context)
 
-                // 2. 自動檢查神盾測速 (非開機震盪期且絕不強制切桌面)
+                // 2. 自動檢查原生神盾測速 (尊重首頁總開關，且不再自動啟動舊版 CARHUD 懸浮球)
                 val isRecentBoot = android.os.SystemClock.elapsedRealtime() < 45000L
-                if (!isRecentBoot) {
+                val autoStartSpeedTrap = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
+                if (!isRecentBoot && autoStartSpeedTrap) {
                     SpeedTrapAutoLauncher.startSpeedTrapIfNeeded(context, bringHomeToFront = false)
                 }
-
-                // 2.5 自動啟動 TopHudOverlayService 懸浮球常駐
-                TopHudOverlayService.startIfEnabled(context)
 
                 // 3. 延遲 3 秒啟動投屏 / Android Auto (待熱點連線就緒)
                 if (autoLaunchAa) {

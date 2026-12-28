@@ -53,14 +53,11 @@ class CarWifiReceiver : BroadcastReceiver() {
         // 剛開機 45 秒內為開機穩定階段，不進行重複 Activity 喚醒避免畫面閃退與 BAL 異常
         val isRecentBoot = SystemClock.elapsedRealtime() < 45000L
 
-        // 1. 自動檢查神盾測速 (尊重首頁神盾總開關，且絕不頻繁開啟又關閉畫面)
+        // 1. 自動檢查原生神盾測速 (尊重首頁神盾總開關，且不再自動啟動舊版 CARHUD 懸浮球)
         val autoStartSpeedTrap = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
         if (!isRecentBoot && autoStartSpeedTrap) {
             SpeedTrapAutoLauncher.startSpeedTrapIfNeeded(context, bringHomeToFront = false)
         }
-
-        // 2. 自動啟動 TopHudOverlayService 懸浮球常駐
-        TopHudOverlayService.startIfEnabled(context)
     }
 
     private fun checkIsWifiConnected(context: Context, intent: Intent?): Boolean {

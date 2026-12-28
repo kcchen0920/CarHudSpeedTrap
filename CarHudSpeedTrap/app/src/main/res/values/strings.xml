@@ -1,4 +1,5 @@
 <resources>
     <string name="app_name">車機神盾HUD</string>
     <string name="widget_name">神盾科技感置頂橫條</string>
+    <string name="split_screen_service_desc">協助極簡車機桌面一鍵開啟原生神盾測速照相與桌面水平分屏並列顯示。</string>
 </resources>

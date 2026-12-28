@@ -154,11 +154,7 @@ class SpeedTrapListenerService : NotificationListenerService() {
         currentInstance = this
         Log.i(TAG, "✓ NotificationListenerService 成功連線！")
 
-        // 服務啟動時同步啟用高頻 GPS 測速引擎
-        GpsSpeedManager.startListening(applicationContext)
-
-        // 核心：連線時自動確保 HUD 懸浮球常駐
-        TopHudOverlayService.startIfEnabled(applicationContext)
+        // 改用原生神盾測速顯示，不再自動啟動舊版 CARHUD GPS 與懸浮球
 
         // 方案一：啟動神盾後台防殺與靜默守護看門狗 (每 30 秒巡檢)
         speedTrapGuardHandler.removeCallbacks(speedTrapGuardRunnable)
@@ -234,8 +230,6 @@ class SpeedTrapListenerService : NotificationListenerService() {
         super.onNotificationPosted(sbn)
         if (sbn == null) return
         if (!isSpeedTrapPackage(sbn.packageName)) return
-        // 核心保活：收到神盾測速通知時，若 HUD 懸浮球未啟動，自動拉起常駐
-        TopHudOverlayService.startIfEnabled(applicationContext)
         processSpeedTrapNotification(sbn)
     }
 

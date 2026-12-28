@@ -30,6 +30,7 @@
         android:allowBackup="true"
         android:icon="@android:drawable/ic_menu_compass"
         android:label="車機神盾HUD"
+        android:resizeableActivity="true"
         android:roundIcon="@android:drawable/ic_menu_compass"
         android:supportsRtl="true"
         android:theme="@style/Theme.AppCompat.NoActionBar">
@@ -42,6 +43,7 @@
             android:exported="true"
             android:label="極簡車機桌面"
             android:launchMode="singleTask"
+            android:resizeableActivity="true"
             android:screenOrientation="sensorLandscape"
             android:stateNotNeeded="true">
             <intent-filter>
@@ -56,6 +58,20 @@
         <activity
             android:name=".MainActivity"
             android:exported="false" />
+
+        <!-- 輕量無障礙分屏輔助服務 (一鍵水平分屏開啟原生神盾) -->
+        <service
+            android:name=".SplitScreenAccessibilityService"
+            android:exported="false"
+            android:label="極簡車機分屏輔助"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/split_screen_accessibility_config" />
+        </service>
 
         <!-- 神盾通知監聽服務 -->
         <service

@@ -48,30 +48,26 @@ class BootReceiver : BroadcastReceiver() {
         // 階段 0 (開機瞬間)：立即觸發基礎元件拉起
         performBootActions(appContext, autoStartSpeedTrap, isInitial = true)
 
-        // 階段 1 (+4s)：車機 GPS 晶片剛通電，進行二次掛鉤與通知重綁
+        // 階段 1 (+4s)：保留通知監聽重綁（不再自動啟動舊版 CARHUD 懸浮球與自算 GPS）
         val handler = Handler(Looper.getMainLooper())
         handler.postDelayed({
-            Log.i(TAG, "⚡ 開機 +4s 巡檢：校準 GPS 引擎與神盾通知連線")
+            Log.i(TAG, "⚡ 開機 +4s 巡檢：校準神盾通知連線")
             SpeedTrapListenerService.forceRebind(appContext)
-            GpsSpeedManager.startListening(appContext)
-            TopHudOverlayService.startIfEnabled(appContext)
         }, 4000L)
 
-        // 階段 2 (+10s)：確保神盾常駐在背景與 GPS 鎖定
+        // 階段 2 (+10s)：確保原生神盾 App 可依設定啟動
         handler.postDelayed({
-            Log.i(TAG, "⚡ 開機 +10s 巡檢：確保神盾背景常駐與測速數據鎖定")
+            Log.i(TAG, "⚡ 開機 +10s 巡檢：確認原生神盾狀態")
             SpeedTrapListenerService.forceRebind(appContext)
-            GpsSpeedManager.startListening(appContext)
             if (autoStartSpeedTrap) {
                 SpeedTrapAutoLauncher.startSpeedTrapIfNeeded(appContext, bringHomeToFront = false, isBoot = true)
             }
         }, 10000L)
 
-        // 階段 3 (+20s)：最終開機自癒確認
+        // 階段 3 (+20s)：最終開機巡檢確認
         handler.postDelayed({
-            Log.i(TAG, "⚡ 開機 +20s 巡檢：最終確認 HUD 與測速引擎運行")
+            Log.i(TAG, "⚡ 開機 +20s 巡檢：最終確認原生神盾服務狀態")
             SpeedTrapListenerService.forceRebind(appContext)
-            GpsSpeedManager.startListening(appContext)
         }, 20000L)
     }
 
@@ -83,21 +79,9 @@ class BootReceiver : BroadcastReceiver() {
             Log.e(TAG, "開機觸發 forceRebind 失敗: ${e.message}")
         }
 
-        // 2. 自動啟動 GPS 車速引擎
-        try {
-            GpsSpeedManager.startListening(context)
-        } catch (e: Exception) {
-            Log.e(TAG, "開機啟動 GPS 引擎失敗: ${e.message}")
-        }
+        // 2. 開機時不再自動啟動舊版 CARHUD GPS 引擎與懸浮球，改以原生神盾 App 為主
 
-        // 3. 自動啟動全域置頂 HUD 懸浮球常駐 (保證上電立即可見)
-        try {
-            TopHudOverlayService.startIfEnabled(context)
-        } catch (e: Exception) {
-            Log.e(TAG, "開機啟動 HUD 懸浮球失敗: ${e.message}")
-        }
-
-        // 4. 開機時安全檢查神盾測速
+        // 3. 開機時安全檢查原生神盾測速
         if (autoStartSpeedTrap) {
             Log.i(TAG, "🚀 開機自啟：靜態確認神盾測速狀態...")
             try {
