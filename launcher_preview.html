@@ -53,6 +53,12 @@
       --alert-border: rgba(245, 158, 11, 0.60);
       --alert-fg: #F59E0B;
       --alert-text: #FDE68A;
+      --wallpaper-opacity: 0.65;
+      --tile-opacity: 0.72;
+      --tile-rgb: 26, 30, 38;
+      --tile-featured-rgb: 32, 38, 50;
+      --rail-rgb: 12, 14, 18;
+      --text-shadow-img: 0 1px 6px rgba(0, 0, 0, 0.55);
     }
 
     /* ---------------- Theme 1: Polestar (Night) ---------------- */
@@ -268,6 +274,10 @@
       --radius-tile: 16px;
       --radius-badge: 12px;
       --use-colored-badges: 0;
+      --tile-rgb: 26, 30, 38;
+      --tile-featured-rgb: 32, 38, 50;
+      --rail-rgb: 12, 14, 18;
+      --text-shadow-img: 0 1px 6px rgba(0, 0, 0, 0.55);
     }
 
     /* ---------------- Theme 3: Tesla Matte Graphite (Day) ---------------- */
@@ -309,6 +319,10 @@
       --alert-border: rgba(217, 119, 6, 0.55);
       --alert-fg: #D97706;
       --alert-text: #92400E;
+      --tile-rgb: 255, 255, 255;
+      --tile-featured-rgb: 231, 236, 245;
+      --rail-rgb: 229, 233, 240;
+      --text-shadow-img: 0 1px 6px rgba(255, 255, 255, 0.65);
     }
 
     /* ================================================================
@@ -440,6 +454,79 @@
 
     html[data-ratio="16-9"] .bezel {
       max-width: 1120px;
+    }
+
+    .car-wallpaper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: var(--wallpaper-opacity);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .native-split-pane,
+    .split-divider-bar,
+    .driver-rail,
+    .launcher-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    html[data-theme="tesla"] .driver-rail {
+      background-color: rgba(var(--rail-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .app-tile,
+    html[data-theme="tesla"] .speedtrap-card {
+      background-color: rgba(var(--tile-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .app-tile--featured {
+      background-color: rgba(var(--tile-featured-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .clock-time,
+    html[data-theme="tesla"] .clock-date,
+    html[data-theme="tesla"] .status-wifi-label,
+    html[data-theme="tesla"] .media-title,
+    html[data-theme="tesla"] .media-artist {
+      text-shadow: var(--text-shadow-img);
+    }
+
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background-color: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      font-size: 12px;
+      color: var(--studio-text-muted);
+    }
+
+    .slider-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .slider-control input[type="range"] {
+      width: 82px;
+      accent-color: var(--studio-text);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--studio-text);
+      font-weight: 500;
     }
 
     .car-screen {
@@ -1327,7 +1414,80 @@
         padding: 18px 14px 28px;
       }
 
-      .car-screen {
+      .car-wallpaper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: var(--wallpaper-opacity);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .native-split-pane,
+    .split-divider-bar,
+    .driver-rail,
+    .launcher-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    html[data-theme="tesla"] .driver-rail {
+      background-color: rgba(var(--rail-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .app-tile,
+    html[data-theme="tesla"] .speedtrap-card {
+      background-color: rgba(var(--tile-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .app-tile--featured {
+      background-color: rgba(var(--tile-featured-rgb), var(--tile-opacity));
+    }
+
+    html[data-theme="tesla"] .clock-time,
+    html[data-theme="tesla"] .clock-date,
+    html[data-theme="tesla"] .status-wifi-label,
+    html[data-theme="tesla"] .media-title,
+    html[data-theme="tesla"] .media-artist {
+      text-shadow: var(--text-shadow-img);
+    }
+
+    .slider-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background-color: var(--studio-surface);
+      border: 1px solid var(--studio-border);
+      font-size: 12px;
+      color: var(--studio-text-muted);
+    }
+
+    .slider-control {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .slider-control input[type="range"] {
+      width: 82px;
+      accent-color: var(--studio-text);
+      cursor: pointer;
+    }
+
+    .slider-val {
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: var(--studio-text);
+      font-weight: 500;
+    }
+
+    .car-screen {
         aspect-ratio: auto;
         min-height: 460px;
         grid-template-columns: 58px minmax(0, 1fr);
@@ -1406,6 +1566,19 @@
           <button class="seg-btn" type="button" data-set-st-layout="horizontal" aria-pressed="true">水平並列分屏</button>
           <button class="seg-btn" type="button" data-set-st-layout="vertical" aria-pressed="false">獨立顯示</button>
         </div>
+
+        <div class="slider-group" role="group" aria-label="背景與卡片透明度">
+          <label class="slider-control" for="range-bg-alpha">
+            <span>背景</span>
+            <input id="range-bg-alpha" type="range" min="0" max="100" value="65">
+            <span class="slider-val" id="val-bg-alpha">65%</span>
+          </label>
+          <label class="slider-control" for="range-card-alpha">
+            <span>卡片</span>
+            <input id="range-card-alpha" type="range" min="20" max="100" value="72">
+            <span class="slider-val" id="val-card-alpha">72%</span>
+          </label>
+        </div>
       </div>
     </header>
 
@@ -1413,6 +1586,7 @@
     <main class="stage">
       <div class="bezel">
         <div class="car-screen" id="car-screen" aria-label="車機桌面模擬畫面">
+          <img class="car-wallpaper" src="CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" alt="">
           <!-- Simulated Native SpeedTrap Split-Screen Left Pane -->
           <aside class="native-split-pane" aria-label="原生神盾分屏視窗">
             <span class="native-split-badge">Android 原生分屏 · 左半</span>
@@ -1475,7 +1649,7 @@
                 </svg>
               </button>
 
-              <span class="rail-version">v2.1.1</span>
+              <span class="rail-version">v2.2.0</span>
             </div>
           </nav>
 
@@ -1789,8 +1963,15 @@
                 </div>
                 <button class="setting-action-btn" type="button" id="btn-switch-original-ui">切回原始介面</button>
               </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">背景與卡片透明度</div>
+                  <div class="setting-sub">可由實機設定內滑桿即時微調</div>
+                </div>
+                <span class="setting-value" id="settings-opacity-val">背景 65% · 卡片 72%</span>
+              </div>
             </div>
-            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.1.1</div>
+            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.2.0</div>
           </div>
         </div>
       </div>
@@ -1931,6 +2112,24 @@
       const railDrawer = document.getElementById("rail-drawer");
       const railSettings = document.getElementById("rail-settings");
       const btnSwitchOriginalUi = document.getElementById("btn-switch-original-ui");
+      const rangeBgAlpha = document.getElementById("range-bg-alpha");
+      const valBgAlpha = document.getElementById("val-bg-alpha");
+      const rangeCardAlpha = document.getElementById("range-card-alpha");
+      const valCardAlpha = document.getElementById("val-card-alpha");
+      const settingsOpacityVal = document.getElementById("settings-opacity-val");
+
+      function updateOpacityTokens() {
+        const bgVal = Number(rangeBgAlpha.value);
+        const cardVal = Number(rangeCardAlpha.value);
+        root.style.setProperty("--wallpaper-opacity", String(bgVal / 100));
+        root.style.setProperty("--tile-opacity", String(cardVal / 100));
+        valBgAlpha.textContent = bgVal + "%";
+        valCardAlpha.textContent = cardVal + "%";
+        settingsOpacityVal.textContent = "背景 " + bgVal + "% · 卡片 " + cardVal + "%";
+      }
+
+      rangeBgAlpha.addEventListener("input", updateOpacityTokens);
+      rangeCardAlpha.addEventListener("input", updateOpacityTokens);
 
       let wifiEnabled = true;
       let speedTrapEnabled = true;
@@ -2147,6 +2346,7 @@
       updateClock();
       updateSettingsThemeLabel();
       renderSpeedTrap();
+      updateOpacityTokens();
       setInterval(updateClock, 1000);
     })();
   </script>

@@ -28,6 +28,7 @@ import android.widget.GridView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
@@ -43,6 +44,8 @@ class CarLauncherActivity : AppCompatActivity() {
         private const val PREF_NAME = "carhud_prefs"
         private const val KEY_DAY_MODE = "launcher_day_mode"
         private const val KEY_SPEEDTRAP_HORIZONTAL = "launcher_speedtrap_horizontal"
+        private const val KEY_BG_ALPHA = "launcher_bg_alpha"
+        private const val KEY_CARD_ALPHA = "launcher_card_alpha"
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -52,10 +55,13 @@ class CarLauncherActivity : AppCompatActivity() {
     private var isDayMode = false
     private var isSpeedTrapEnabled = true
     private var isSpeedTrapHorizontal = true
+    private var bgAlphaPercent = 65
+    private var cardAlphaPercent = 72
     private var cachedApps: List<LaunchableApp> = emptyList()
     private var drawerAdapter: AppDrawerAdapter? = null
 
     private lateinit var rootLauncher: FrameLayout
+    private lateinit var ivLauncherWallpaper: ImageView
     private lateinit var driverRail: LinearLayout
     private lateinit var colLeftTelemetry: LinearLayout
     private lateinit var dividerRail: View
@@ -142,6 +148,12 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvSetThemeLabel: TextView
     private lateinit var tvSetThemeSub: TextView
     private lateinit var btnSetToggleTheme: Button
+    private lateinit var tvSetBgAlphaLabel: TextView
+    private lateinit var tvSetBgAlphaVal: TextView
+    private lateinit var seekBgAlpha: SeekBar
+    private lateinit var tvSetCardAlphaLabel: TextView
+    private lateinit var tvSetCardAlphaVal: TextView
+    private lateinit var seekCardAlpha: SeekBar
     private lateinit var tvSetLayoutLabel: TextView
     private lateinit var tvSetLayoutSub: TextView
     private lateinit var btnSetToggleLayout: Button
@@ -183,6 +195,10 @@ class CarLauncherActivity : AppCompatActivity() {
         isDayMode = prefs.getBoolean(KEY_DAY_MODE, false)
         isSpeedTrapEnabled = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
         isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, true)
+        bgAlphaPercent = prefs.getInt(KEY_BG_ALPHA, 65).coerceIn(0, 100)
+        cardAlphaPercent = prefs.getInt(KEY_CARD_ALPHA, 72).coerceIn(20, 100)
+        seekBgAlpha.progress = bgAlphaPercent
+        seekCardAlpha.progress = cardAlphaPercent - 20
 
         // 徹底停用舊版 CARHUD 懸浮球與自算 GPS，改用原生神盾測速照相顯示
         prefs.edit().putBoolean(BootReceiver.KEY_AUTO_START_HUD, false).apply()
@@ -204,6 +220,7 @@ class CarLauncherActivity : AppCompatActivity() {
 
     private fun bindViews() {
         rootLauncher = findViewById(R.id.root_launcher)
+        ivLauncherWallpaper = findViewById(R.id.iv_launcher_wallpaper)
         driverRail = findViewById(R.id.driver_rail)
         colLeftTelemetry = findViewById(R.id.col_left_telemetry)
         dividerRail = findViewById(R.id.divider_rail)
@@ -290,6 +307,12 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetThemeLabel = findViewById(R.id.tv_set_theme_label)
         tvSetThemeSub = findViewById(R.id.tv_set_theme_sub)
         btnSetToggleTheme = findViewById(R.id.btn_set_toggle_theme)
+        tvSetBgAlphaLabel = findViewById(R.id.tv_set_bg_alpha_label)
+        tvSetBgAlphaVal = findViewById(R.id.tv_set_bg_alpha_val)
+        seekBgAlpha = findViewById(R.id.seek_bg_alpha)
+        tvSetCardAlphaLabel = findViewById(R.id.tv_set_card_alpha_label)
+        tvSetCardAlphaVal = findViewById(R.id.tv_set_card_alpha_val)
+        seekCardAlpha = findViewById(R.id.seek_card_alpha)
         tvSetLayoutLabel = findViewById(R.id.tv_set_layout_label)
         tvSetLayoutSub = findViewById(R.id.tv_set_layout_sub)
         btnSetToggleLayout = findViewById(R.id.btn_set_toggle_layout)
@@ -375,6 +398,44 @@ class CarLauncherActivity : AppCompatActivity() {
         // Settings overlay controls
         btnSetToggleTheme.setOnClickListener { toggleDayNightMode() }
         btnSetToggleLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
+
+        seekBgAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                bgAlphaPercent = progress.coerceIn(0, 100)
+                applyWallpaperAndCardOpacity()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                overlaySettings.setBackgroundColor(if (isDayMode) 0x88F1F3F6.toInt() else 0x880E1014.toInt())
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                overlaySettings.setBackgroundColor(if (isDayMode) 0xF0F1F3F6.toInt() else 0xEB0E1014.toInt())
+                getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt(KEY_BG_ALPHA, bgAlphaPercent)
+                    .apply()
+            }
+        })
+
+        seekCardAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                cardAlphaPercent = (20 + progress).coerceIn(20, 100)
+                applyWallpaperAndCardOpacity()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {
+                overlaySettings.setBackgroundColor(if (isDayMode) 0x88F1F3F6.toInt() else 0x880E1014.toInt())
+            }
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {
+                overlaySettings.setBackgroundColor(if (isDayMode) 0xF0F1F3F6.toInt() else 0xEB0E1014.toInt())
+                getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                    .edit()
+                    .putInt(KEY_CARD_ALPHA, cardAlphaPercent)
+                    .apply()
+            }
+        })
         btnSwitchOriginalUi.setOnClickListener { switchBackToOriginalUi() }
         btnSwitchOriginalUi.setOnLongClickListener {
             showChooseOriginalLauncherDialog()
@@ -606,6 +667,14 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetThemeSub.text = if (isDayMode) "目前：日間霧面淺色" else "目前：夜間深色石墨"
         btnSetToggleTheme.setBackgroundResource(tileBg)
         btnSetToggleTheme.setTextColor(textPrimary)
+        tvSetBgAlphaLabel.setTextColor(textPrimary)
+        tvSetBgAlphaVal.setTextColor(accent)
+        tvSetCardAlphaLabel.setTextColor(textPrimary)
+        tvSetCardAlphaVal.setTextColor(accent)
+        seekBgAlpha.progressTintList = accentTint
+        seekBgAlpha.thumbTintList = accentTint
+        seekCardAlpha.progressTintList = accentTint
+        seekCardAlpha.thumbTintList = accentTint
         tvSetLayoutLabel.setTextColor(textPrimary)
         tvSetLayoutLabel.text = "原生神盾顯示模式"
         tvSetLayoutSub.setTextColor(textSecondary)
@@ -630,18 +699,41 @@ class CarLauncherActivity : AppCompatActivity() {
 
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        applyWallpaperAndCardOpacity()
+    }
+
+    private fun applyWallpaperAndCardOpacity() {
+        ivLauncherWallpaper.alpha = bgAlphaPercent / 100f
+        ivLauncherWallpaper.visibility = if (bgAlphaPercent <= 0) View.GONE else View.VISIBLE
+        tvSetBgAlphaVal.text = if (bgAlphaPercent == 0) "0%（純色底）" else "$bgAlphaPercent%"
+        tvSetCardAlphaVal.text = "$cardAlphaPercent%"
+
+        val cardAlphaByte = (cardAlphaPercent * 255 / 100).coerceIn(51, 255)
+        listOf<View>(
+            tileAa, tileMap, tileWifi, tileYoutube, tileMusic, tileFacebook, cardSpeedTrap
+        ).forEach { view ->
+            view.background?.mutate()?.alpha = cardAlphaByte
+        }
+
+        val railAlphaByte = (cardAlphaPercent * 255 / 100).coerceIn(70, 255)
+        val railColor = if (isDayMode) {
+            Color.argb(railAlphaByte, 0xE5, 0xE9, 0xF0)
+        } else {
+            Color.argb(railAlphaByte, 0x0C, 0x0E, 0x12)
+        }
+        driverRail.setBackgroundColor(railColor)
     }
 
     private fun updateVersionLabels() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            val versionName = info.versionName ?: "2.1.1"
+            val versionName = info.versionName ?: "2.2.0"
             val buildCode = PackageInfoCompat.getLongVersionCode(info)
             tvLauncherVersion.text = "v$versionName"
             tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
         } catch (_: Exception) {
-            tvLauncherVersion.text = "v2.1.1"
-            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.1.1"
+            tvLauncherVersion.text = "v2.2.0"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.2.0"
         }
     }
 
