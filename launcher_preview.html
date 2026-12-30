@@ -1283,6 +1283,25 @@
       color: var(--text-tertiary);
     }
 
+    .setting-action-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: opacity 160ms var(--ease-out), transform 140ms var(--ease-out);
+    }
+
+    .setting-action-btn:hover {
+      opacity: 0.90;
+    }
+
+    .setting-action-btn:active {
+      transform: scale(0.96);
+    }
+
     /* ---------------- Studio Footer Notes ---------------- */
     .studio-footer {
       display: flex;
@@ -1456,7 +1475,7 @@
                 </svg>
               </button>
 
-              <span class="rail-version">v2.1.0</span>
+              <span class="rail-version">v2.1.1</span>
             </div>
           </nav>
 
@@ -1763,8 +1782,15 @@
                 </div>
                 <span class="setting-value" id="settings-layout-val">水平並列分屏</span>
               </div>
+              <div class="setting-row">
+                <div>
+                  <div class="setting-label">原始車機介面</div>
+                  <div class="setting-sub">長按按鈕可指定，或長按左側 Home 鍵切回</div>
+                </div>
+                <button class="setting-action-btn" type="button" id="btn-switch-original-ui">切回原始介面</button>
+              </div>
             </div>
-            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.1.0</div>
+            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.1.1</div>
           </div>
         </div>
       </div>
@@ -1862,6 +1888,11 @@
           title: "神盾測速照相",
           desc: "實機點擊卡片本體可直接開啟神盾 App；右側開關可立即停用／啟用常駐監控與 HUD。",
           svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6.2v5.4c0 5 3.2 8.7 7.5 10.4 4.3-1.7 7.5-5.4 7.5-10.4V6.2L12 3Z"/><path d="m9.5 12.2 1.8 1.8 3.5-3.6"/></svg>'
+        },
+        original: {
+          title: "車機原始桌面",
+          desc: "實機點擊後會直接切回車機原本的系統桌面；長按按鈕可指定目標桌面，長按左側 Home 鍵也可隨時切回。",
+          svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1V9.5"/></svg>'
         }
       };
 
@@ -1899,6 +1930,7 @@
       const railHome = document.getElementById("rail-home");
       const railDrawer = document.getElementById("rail-drawer");
       const railSettings = document.getElementById("rail-settings");
+      const btnSwitchOriginalUi = document.getElementById("btn-switch-original-ui");
 
       let wifiEnabled = true;
       let speedTrapEnabled = true;
@@ -2077,6 +2109,10 @@
       });
 
       railHome.addEventListener("click", closeAllOverlays);
+
+      btnSwitchOriginalUi.addEventListener("click", function () {
+        openLaunch("original");
+      });
 
       railDrawer.addEventListener("click", function () {
         const willOpen = !overlayDrawer.classList.contains("is-open");

@@ -1,10 +1,13 @@
 package com.carhud.speedtrap
 
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ApplicationInfo
 import android.graphics.drawable.Drawable
 import android.media.AudioManager
 import android.os.SystemClock
+import android.provider.Settings
 import android.view.KeyEvent
 import android.widget.Toast
 
@@ -12,6 +15,13 @@ data class LaunchableApp(
     val label: String,
     val packageName: String,
     val icon: Drawable
+)
+
+data class OriginalLauncherInfo(
+    val label: String,
+    val packageName: String,
+    val activityName: String,
+    val isSystemApp: Boolean
 )
 
 object LauncherAppHelper {
@@ -29,6 +39,8 @@ object LauncherAppHelper {
     const val KEY_YOUTUBE_PKG = "custom_youtube_pkg"
     const val KEY_MUSIC_PKG = "custom_music_pkg"
     const val KEY_FACEBOOK_PKG = "custom_facebook_pkg"
+    const val KEY_ORIGINAL_LAUNCHER_PKG = "custom_original_launcher_pkg"
+    const val KEY_ORIGINAL_LAUNCHER_ACTIVITY = "custom_original_launcher_activity"
 
     private val KNOWN_MAP_PACKAGES = listOf(
         "com.google.android.apps.maps",
@@ -197,6 +209,112 @@ object LauncherAppHelper {
             audioManager.dispatchMediaKeyEvent(upEvent)
         } catch (e: Exception) {
             Toast.makeText(context, "媒體鍵送出失敗", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun getOtherHomeLaunchers(context: Context): List<OriginalLauncherInfo> {
+        val pm = context.packageManager
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+        }
+        val resolveInfos = pm.queryIntentActivities(homeIntent, 0)
+        val seen = HashSet<String>()
+        val result = ArrayList<OriginalLauncherInfo>()
+        for (info in resolveInfos) {
+            val pkg = info.activityInfo.packageName ?: continue
+            val act = info.activityInfo.name ?: continue
+            if (pkg == context.packageName || pkg == "android") continue
+            val key = "$pkg/$act"
+            if (!seen.add(key)) continue
+            val isSys = (info.activityInfo.applicationInfo.flags and ApplicationInfo.FLAG_SYSTEM) != 0
+            val label = try {
+                info.loadLabel(pm).toString()
+            } catch (_: Exception) {
+                pkg
+            }
+            result.add(
+                OriginalLauncherInfo(
+                    label = label,
+                    packageName = pkg,
+                    activityName = act,
+                    isSystemApp = isSys
+                )
+            )
+        }
+        return result.sortedWith(compareByDescending<OriginalLauncherInfo> { it.isSystemApp }.thenBy { it.label.lowercase() })
+    }
+
+    fun saveOriginalLauncher(context: Context, info: OriginalLauncherInfo) {
+        context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_ORIGINAL_LAUNCHER_PKG, info.packageName)
+            .putString(KEY_ORIGINAL_LAUNCHER_ACTIVITY, info.activityName)
+            .apply()
+    }
+
+    fun resolveOriginalLauncher(context: Context): OriginalLauncherInfo? {
+        val others = getOtherHomeLaunchers(context)
+        if (others.isEmpty()) return null
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val savedPkg = prefs.getString(KEY_ORIGINAL_LAUNCHER_PKG, null)
+        val savedAct = prefs.getString(KEY_ORIGINAL_LAUNCHER_ACTIVITY, null)
+        if (!savedPkg.isNullOrEmpty() && !savedAct.isNullOrEmpty()) {
+            val exact = others.firstOrNull { it.packageName == savedPkg && it.activityName == savedAct }
+            if (exact != null) return exact
+        }
+        if (!savedPkg.isNullOrEmpty()) {
+            val byPkg = others.firstOrNull { it.packageName == savedPkg }
+            if (byPkg != null) return byPkg
+        }
+        return others.firstOrNull { it.isSystemApp } ?: others.first()
+    }
+
+    fun getOriginalLauncherLabel(context: Context): String {
+        return resolveOriginalLauncher(context)?.label ?: "自動偵測原廠桌面"
+    }
+
+    fun launchOriginalLauncher(context: Context): Boolean {
+        val target = resolveOriginalLauncher(context)
+        if (target == null) {
+            Toast.makeText(context, "未偵測到其他桌面，已開啟系統預設桌面設定", Toast.LENGTH_LONG).show()
+            try {
+                context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+                try {
+                    context.startActivity(Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) {
+                    return false
+                }
+            }
+            return false
+        }
+
+        val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+            addCategory(Intent.CATEGORY_HOME)
+            component = ComponentName(target.packageName, target.activityName)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        }
+        return try {
+            context.startActivity(homeIntent)
+            Toast.makeText(context, "已切回：${target.label}", Toast.LENGTH_SHORT).show()
+            true
+        } catch (_: Exception) {
+            val fallback = context.packageManager.getLaunchIntentForPackage(target.packageName)
+            if (fallback != null) {
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                try {
+                    context.startActivity(fallback)
+                    Toast.makeText(context, "已切回：${target.label}", Toast.LENGTH_SHORT).show()
+                    return true
+                } catch (_: Exception) {
+                }
+            }
+            Toast.makeText(context, "無法直接啟動 ${target.label}，已開啟系統桌面設定", Toast.LENGTH_LONG).show()
+            try {
+                context.startActivity(Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            } catch (_: Exception) {
+            }
+            false
         }
     }
 }

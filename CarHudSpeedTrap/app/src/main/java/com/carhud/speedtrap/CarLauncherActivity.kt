@@ -145,6 +145,9 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvSetLayoutLabel: TextView
     private lateinit var tvSetLayoutSub: TextView
     private lateinit var btnSetToggleLayout: Button
+    private lateinit var tvSetOrigLabel: TextView
+    private lateinit var tvSetOrigSub: TextView
+    private lateinit var btnSwitchOriginalUi: Button
     private lateinit var tvSetBindingHeader: TextView
     private lateinit var btnBindAa: Button
     private lateinit var btnBindMap: Button
@@ -193,6 +196,7 @@ class CarLauncherActivity : AppCompatActivity() {
         updateClock()
         updateWifiUi()
         updateNativeSpeedTrapUi()
+        updateOriginalLauncherLabel()
         updateMultiWindowLayout()
 
         preloadInstalledApps()
@@ -289,6 +293,9 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetLayoutLabel = findViewById(R.id.tv_set_layout_label)
         tvSetLayoutSub = findViewById(R.id.tv_set_layout_sub)
         btnSetToggleLayout = findViewById(R.id.btn_set_toggle_layout)
+        tvSetOrigLabel = findViewById(R.id.tv_set_orig_label)
+        tvSetOrigSub = findViewById(R.id.tv_set_orig_sub)
+        btnSwitchOriginalUi = findViewById(R.id.btn_switch_original_ui)
         tvSetBindingHeader = findViewById(R.id.tv_set_binding_header)
         btnBindAa = findViewById(R.id.btn_bind_aa)
         btnBindMap = findViewById(R.id.btn_bind_map)
@@ -303,7 +310,12 @@ class CarLauncherActivity : AppCompatActivity() {
     }
 
     private fun setupListeners() {
-        findViewById<View>(R.id.rail_home).setOnClickListener { closeOverlays() }
+        val railHomeView = findViewById<View>(R.id.rail_home)
+        railHomeView.setOnClickListener { closeOverlays() }
+        railHomeView.setOnLongClickListener {
+            switchBackToOriginalUi()
+            true
+        }
         railAa.setOnClickListener { LauncherAppHelper.launchSlot(this, LauncherAppHelper.SLOT_AA) }
         railMap.setOnClickListener { LauncherAppHelper.launchSlot(this, LauncherAppHelper.SLOT_MAP) }
         railMusic.setOnClickListener { LauncherAppHelper.launchSlot(this, LauncherAppHelper.SLOT_MUSIC) }
@@ -363,6 +375,11 @@ class CarLauncherActivity : AppCompatActivity() {
         // Settings overlay controls
         btnSetToggleTheme.setOnClickListener { toggleDayNightMode() }
         btnSetToggleLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
+        btnSwitchOriginalUi.setOnClickListener { switchBackToOriginalUi() }
+        btnSwitchOriginalUi.setOnLongClickListener {
+            showChooseOriginalLauncherDialog()
+            true
+        }
         btnBindAa.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_AA, "Android Auto") }
         btnBindMap.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_MAP, "地圖導航") }
         btnBindYoutube.setOnClickListener { showBindAppDialog(LauncherAppHelper.SLOT_YOUTUBE, "YouTube") }
@@ -425,6 +442,7 @@ class CarLauncherActivity : AppCompatActivity() {
         refreshTileSubtitles()
         updateWifiUi()
         updateNativeSpeedTrapUi()
+        updateOriginalLauncherLabel()
         updateMultiWindowLayout()
     }
 
@@ -593,6 +611,10 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetLayoutSub.setTextColor(textSecondary)
         btnSetToggleLayout.setBackgroundResource(tileBg)
         btnSetToggleLayout.setTextColor(textPrimary)
+        tvSetOrigLabel.setTextColor(textPrimary)
+        tvSetOrigSub.setTextColor(textSecondary)
+        btnSwitchOriginalUi.setBackgroundResource(tileFeaturedBg)
+        btnSwitchOriginalUi.setTextColor(textPrimary)
         tvSetBindingHeader.setTextColor(textSecondary)
 
         listOf(btnBindAa, btnBindMap, btnBindYoutube, btnBindMusic, btnBindFacebook, btnOpenConsole).forEach { btn ->
@@ -613,14 +635,45 @@ class CarLauncherActivity : AppCompatActivity() {
     private fun updateVersionLabels() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            val versionName = info.versionName ?: "2.1.0"
+            val versionName = info.versionName ?: "2.1.1"
             val buildCode = PackageInfoCompat.getLongVersionCode(info)
             tvLauncherVersion.text = "v$versionName"
             tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
         } catch (_: Exception) {
-            tvLauncherVersion.text = "v2.1.0"
-            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.1.0"
+            tvLauncherVersion.text = "v2.1.1"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.1.1"
         }
+    }
+
+    private fun updateOriginalLauncherLabel() {
+        val label = LauncherAppHelper.getOriginalLauncherLabel(this)
+        tvSetOrigSub.text = "目標：$label · 長按可指定，或長按左側 Home 鍵切回"
+    }
+
+    private fun switchBackToOriginalUi() {
+        closeOverlays()
+        LauncherAppHelper.launchOriginalLauncher(this)
+    }
+
+    private fun showChooseOriginalLauncherDialog() {
+        val launchers = LauncherAppHelper.getOtherHomeLaunchers(this)
+        if (launchers.isEmpty()) {
+            Toast.makeText(this, "未偵測到其他可用的車機桌面", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val names = launchers.map { info ->
+            if (info.isSystemApp) "${info.label} (系統)" else info.label
+        }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle("選擇要切回的原始車機介面")
+            .setItems(names) { _, which ->
+                val selected = launchers[which]
+                LauncherAppHelper.saveOriginalLauncher(this, selected)
+                updateOriginalLauncherLabel()
+                Toast.makeText(this, "已設定原始介面：${selected.label}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun toggleSpeedTrapLayoutMode() {
