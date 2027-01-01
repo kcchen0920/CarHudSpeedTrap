@@ -6,15 +6,23 @@
     android:layout_height="match_parent"
     android:background="#111317">
 
-    <!-- Full-Bleed Family Wallpaper Layer (adjustable opacity) -->
+    <!-- Ambient Soft-Blur Wallpaper Layer (fills ultra-wide edges when fitCenter is active) -->
+    <ImageView
+        android:id="@+id/iv_launcher_wallpaper_blur"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:alpha="0.65"
+        android:contentDescription="@null"
+        android:scaleType="centerCrop" />
+
+    <!-- Full-Resolution 21:9 Wallpaper Layer (adjustable opacity & fitCenter/centerCrop) -->
     <ImageView
         android:id="@+id/iv_launcher_wallpaper"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:alpha="0.65"
         android:contentDescription="@null"
-        android:scaleType="centerCrop"
-        android:src="@drawable/bg_launcher_wallpaper" />
+        android:scaleType="fitCenter" />
 
     <!-- Main Horizontal Car Launcher Shell -->
     <LinearLayout
@@ -137,7 +145,7 @@
                 android:layout_marginTop="8dp"
                 android:letterSpacing="0.02"
                 android:maxLines="1"
-                android:text="v2.3.0"
+                android:text="v2.4.0"
                 android:textColor="#667085"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -1042,6 +1050,20 @@
                             android:textSize="12.5sp" />
 
                         <Button
+                            android:id="@+id/btn_toggle_wp_fit"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="8dp"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:minHeight="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="12dp"
+                            android:text="完整不裁切"
+                            android:textColor="#F2F5FA"
+                            android:textSize="12sp" />
+
+                        <Button
                             android:id="@+id/btn_next_wallpaper"
                             android:layout_width="wrap_content"
                             android:layout_height="34dp"
@@ -1075,11 +1097,11 @@
                             android:padding="5dp">
 
                             <ImageView
+                                android:id="@+id/iv_wp_thumb_0"
                                 android:layout_width="match_parent"
                                 android:layout_height="58dp"
                                 android:contentDescription="全家水族館"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/bg_launcher_wallpaper" />
+                                android:scaleType="centerCrop" />
 
                             <TextView
                                 android:id="@+id/tv_wp_name_0"
@@ -1107,11 +1129,11 @@
                             android:padding="5dp">
 
                             <ImageView
+                                android:id="@+id/iv_wp_thumb_1"
                                 android:layout_width="match_parent"
                                 android:layout_height="58dp"
                                 android:contentDescription="2027 柯基煙火"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/bg_wallpaper_2027_corgi" />
+                                android:scaleType="centerCrop" />
 
                             <TextView
                                 android:id="@+id/tv_wp_name_1"
@@ -1139,11 +1161,11 @@
                             android:padding="5dp">
 
                             <ImageView
+                                android:id="@+id/iv_wp_thumb_2"
                                 android:layout_width="match_parent"
                                 android:layout_height="58dp"
                                 android:contentDescription="夕陽湖畔"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/bg_wallpaper_lake_sunset" />
+                                android:scaleType="centerCrop" />
 
                             <TextView
                                 android:id="@+id/tv_wp_name_2"
@@ -1171,11 +1193,11 @@
                             android:padding="5dp">
 
                             <ImageView
+                                android:id="@+id/iv_wp_thumb_3"
                                 android:layout_width="match_parent"
                                 android:layout_height="58dp"
                                 android:contentDescription="沖繩手繪"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/bg_wallpaper_neopark_sketch" />
+                                android:scaleType="centerCrop" />
 
                             <TextView
                                 android:id="@+id/tv_wp_name_3"
@@ -1202,11 +1224,11 @@
                             android:padding="5dp">
 
                             <ImageView
+                                android:id="@+id/iv_wp_thumb_4"
                                 android:layout_width="match_parent"
                                 android:layout_height="58dp"
                                 android:contentDescription="鯨鯊大水槽"
-                                android:scaleType="centerCrop"
-                                android:src="@drawable/bg_wallpaper_whale_shark" />
+                                android:scaleType="centerCrop" />
 
                             <TextView
                                 android:id="@+id/tv_wp_name_4"
@@ -1516,7 +1538,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Tesla 極簡車機桌面 · v2.3.0"
+            android:text="Tesla 極簡車機桌面 · v2.4.0"
             android:textColor="#667085"
             android:textSize="12sp" />
     </LinearLayout>

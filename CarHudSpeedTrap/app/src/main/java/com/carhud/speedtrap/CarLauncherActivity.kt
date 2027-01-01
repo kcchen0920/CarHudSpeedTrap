@@ -6,6 +6,8 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.wifi.WifiInfo
@@ -48,6 +50,7 @@ class CarLauncherActivity : AppCompatActivity() {
         private const val KEY_BG_ALPHA = "launcher_bg_alpha"
         private const val KEY_CARD_ALPHA = "launcher_card_alpha"
         private const val KEY_WALLPAPER_INDEX = "launcher_wallpaper_index"
+        private const val KEY_WALLPAPER_FIT_CENTER = "launcher_wallpaper_fit_center"
         private val WALLPAPER_RES_IDS = intArrayOf(
             R.drawable.bg_launcher_wallpaper,
             R.drawable.bg_wallpaper_2027_corgi,
@@ -74,10 +77,14 @@ class CarLauncherActivity : AppCompatActivity() {
     private var bgAlphaPercent = 65
     private var cardAlphaPercent = 72
     private var wallpaperIndex = 0
+    private var isWallpaperFitCenter = true
+    private var currentWallpaperBitmap: Bitmap? = null
+    private var currentBlurBitmap: Bitmap? = null
     private var cachedApps: List<LaunchableApp> = emptyList()
     private var drawerAdapter: AppDrawerAdapter? = null
 
     private lateinit var rootLauncher: FrameLayout
+    private lateinit var ivLauncherWallpaperBlur: ImageView
     private lateinit var ivLauncherWallpaper: ImageView
     private lateinit var driverRail: LinearLayout
     private lateinit var colLeftTelemetry: LinearLayout
@@ -167,8 +174,10 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var btnSetToggleTheme: Button
     private lateinit var tvSetWallpaperLabel: TextView
     private lateinit var tvSetWallpaperVal: TextView
+    private lateinit var btnToggleWpFit: Button
     private lateinit var btnNextWallpaper: Button
     private lateinit var wallpaperCards: List<LinearLayout>
+    private lateinit var wallpaperThumbs: List<ImageView>
     private lateinit var wallpaperLabels: List<TextView>
     private lateinit var tvSetBgAlphaLabel: TextView
     private lateinit var tvSetBgAlphaVal: TextView
@@ -220,6 +229,7 @@ class CarLauncherActivity : AppCompatActivity() {
         bgAlphaPercent = prefs.getInt(KEY_BG_ALPHA, 65).coerceIn(0, 100)
         cardAlphaPercent = prefs.getInt(KEY_CARD_ALPHA, 72).coerceIn(20, 100)
         wallpaperIndex = prefs.getInt(KEY_WALLPAPER_INDEX, 0).coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
+        isWallpaperFitCenter = prefs.getBoolean(KEY_WALLPAPER_FIT_CENTER, true)
         seekBgAlpha.progress = bgAlphaPercent
         seekCardAlpha.progress = cardAlphaPercent - 20
 
@@ -238,11 +248,13 @@ class CarLauncherActivity : AppCompatActivity() {
         updateOriginalLauncherLabel()
         updateMultiWindowLayout()
 
+        loadWallpaperThumbnails()
         preloadInstalledApps()
     }
 
     private fun bindViews() {
         rootLauncher = findViewById(R.id.root_launcher)
+        ivLauncherWallpaperBlur = findViewById(R.id.iv_launcher_wallpaper_blur)
         ivLauncherWallpaper = findViewById(R.id.iv_launcher_wallpaper)
         driverRail = findViewById(R.id.driver_rail)
         colLeftTelemetry = findViewById(R.id.col_left_telemetry)
@@ -332,6 +344,7 @@ class CarLauncherActivity : AppCompatActivity() {
         btnSetToggleTheme = findViewById(R.id.btn_set_toggle_theme)
         tvSetWallpaperLabel = findViewById(R.id.tv_set_wallpaper_label)
         tvSetWallpaperVal = findViewById(R.id.tv_set_wallpaper_val)
+        btnToggleWpFit = findViewById(R.id.btn_toggle_wp_fit)
         btnNextWallpaper = findViewById(R.id.btn_next_wallpaper)
         wallpaperCards = listOf(
             findViewById(R.id.card_wp_0),
@@ -339,6 +352,13 @@ class CarLauncherActivity : AppCompatActivity() {
             findViewById(R.id.card_wp_2),
             findViewById(R.id.card_wp_3),
             findViewById(R.id.card_wp_4)
+        )
+        wallpaperThumbs = listOf(
+            findViewById(R.id.iv_wp_thumb_0),
+            findViewById(R.id.iv_wp_thumb_1),
+            findViewById(R.id.iv_wp_thumb_2),
+            findViewById(R.id.iv_wp_thumb_3),
+            findViewById(R.id.iv_wp_thumb_4)
         )
         wallpaperLabels = listOf(
             findViewById(R.id.tv_wp_name_0),
@@ -441,6 +461,19 @@ class CarLauncherActivity : AppCompatActivity() {
 
         // Settings overlay controls
         btnSetToggleTheme.setOnClickListener { toggleDayNightMode() }
+        btnToggleWpFit.setOnClickListener {
+            isWallpaperFitCenter = !isWallpaperFitCenter
+            getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(KEY_WALLPAPER_FIT_CENTER, isWallpaperFitCenter)
+                .apply()
+            applyWallpaperFitMode()
+            Toast.makeText(
+                this,
+                if (isWallpaperFitCenter) "已切換：完整不裁切（柔焦延伸）" else "已切換：滿版填滿",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
         btnNextWallpaper.setOnClickListener {
             selectWallpaper((wallpaperIndex + 1) % WALLPAPER_RES_IDS.size, showToast = true)
         }
@@ -775,7 +808,28 @@ class CarLauncherActivity : AppCompatActivity() {
 
     private fun applyWallpaperSelection() {
         val safeIdx = wallpaperIndex.coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
-        ivLauncherWallpaper.setImageResource(WALLPAPER_RES_IDS[safeIdx])
+        val resId = WALLPAPER_RES_IDS[safeIdx]
+        val newBmp = try {
+            val opts = BitmapFactory.Options().apply {
+                inScaled = false
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+            BitmapFactory.decodeResource(resources, resId, opts)
+        } catch (_: Throwable) {
+            null
+        }
+        if (newBmp != null) {
+            ivLauncherWallpaper.setImageBitmap(newBmp)
+            currentWallpaperBitmap = newBmp
+            val blurBmp = createSoftBlurBitmap(newBmp)
+            ivLauncherWallpaperBlur.setImageBitmap(blurBmp)
+            currentBlurBitmap = blurBmp
+        } else {
+            ivLauncherWallpaper.setImageResource(resId)
+            ivLauncherWallpaperBlur.setImageDrawable(null)
+            currentWallpaperBitmap = null
+            currentBlurBitmap = null
+        }
 
         val textPrimary = if (isDayMode) 0xFF111317.toInt() else 0xFFF2F5FA.toInt()
         val textSecondary = if (isDayMode) 0xFF5B6472.toInt() else 0xFF98A2B3.toInt()
@@ -796,11 +850,95 @@ class CarLauncherActivity : AppCompatActivity() {
             label?.setTextColor(if (selected) accent else textSecondary)
             label?.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
         }
+        applyWallpaperFitMode()
+    }
+
+    private fun applyWallpaperFitMode() {
+        val textPrimary = if (isDayMode) 0xFF111317.toInt() else 0xFFF2F5FA.toInt()
+        val normalCardBg = if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night
+        ivLauncherWallpaper.scaleType = if (isWallpaperFitCenter) {
+            ImageView.ScaleType.FIT_CENTER
+        } else {
+            ImageView.ScaleType.CENTER_CROP
+        }
+        ivLauncherWallpaperBlur.visibility = if (isWallpaperFitCenter && bgAlphaPercent > 0) {
+            View.VISIBLE
+        } else {
+            View.GONE
+        }
+        btnToggleWpFit.text = if (isWallpaperFitCenter) "完整不裁切" else "滿版填滿"
+        btnToggleWpFit.setBackgroundResource(normalCardBg)
+        btnToggleWpFit.setTextColor(textPrimary)
+    }
+
+    private fun createSoftBlurBitmap(src: Bitmap): Bitmap {
+        val smallW = 96
+        val smallH = 40
+        val tiny = Bitmap.createScaledBitmap(src, smallW, smallH, true)
+        val pixels = IntArray(smallW * smallH)
+        tiny.getPixels(pixels, 0, smallW, 0, 0, smallW, smallH)
+        val blurred = IntArray(pixels.size)
+        for (y in 0 until smallH) {
+            for (x in 0 until smallW) {
+                var r = 0
+                var g = 0
+                var b = 0
+                var count = 0
+                for (dy in -2..2) {
+                    val ny = (y + dy).coerceIn(0, smallH - 1)
+                    val row = ny * smallW
+                    for (dx in -2..2) {
+                        val nx = (x + dx).coerceIn(0, smallW - 1)
+                        val c = pixels[row + nx]
+                        r += (c shr 16) and 0xFF
+                        g += (c shr 8) and 0xFF
+                        b += c and 0xFF
+                        count++
+                    }
+                }
+                blurred[y * smallW + x] = (0xFF shl 24) or ((r / count) shl 16) or ((g / count) shl 8) or (b / count)
+            }
+        }
+        val outSmall = Bitmap.createBitmap(smallW, smallH, Bitmap.Config.ARGB_8888)
+        outSmall.setPixels(blurred, 0, smallW, 0, 0, smallW, smallH)
+        val result = Bitmap.createScaledBitmap(outSmall, 240, 100, true)
+        if (tiny !== src) tiny.recycle()
+        if (outSmall !== result) outSmall.recycle()
+        return result
+    }
+
+    private fun loadWallpaperThumbnails() {
+        Thread {
+            val opts = BitmapFactory.Options().apply {
+                inSampleSize = 8
+                inScaled = false
+                inPreferredConfig = Bitmap.Config.RGB_565
+            }
+            val thumbs = WALLPAPER_RES_IDS.map { resId ->
+                try {
+                    BitmapFactory.decodeResource(resources, resId, opts)
+                } catch (_: Throwable) {
+                    null
+                }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                thumbs.forEachIndexed { idx, bmp ->
+                    val iv = wallpaperThumbs.getOrNull(idx) ?: return@forEachIndexed
+                    if (bmp != null) {
+                        iv.setImageBitmap(bmp)
+                    }
+                }
+            }
+        }.start()
     }
 
     private fun applyWallpaperAndCardOpacity() {
-        ivLauncherWallpaper.alpha = bgAlphaPercent / 100f
+        val alphaFloat = bgAlphaPercent / 100f
+        ivLauncherWallpaper.alpha = alphaFloat
         ivLauncherWallpaper.visibility = if (bgAlphaPercent <= 0) View.GONE else View.VISIBLE
+        ivLauncherWallpaperBlur.alpha = alphaFloat
+        ivLauncherWallpaperBlur.visibility = if (isWallpaperFitCenter && bgAlphaPercent > 0) View.VISIBLE else View.GONE
         tvSetBgAlphaVal.text = if (bgAlphaPercent == 0) "0%（純色底）" else "$bgAlphaPercent%"
         tvSetCardAlphaVal.text = "$cardAlphaPercent%"
 
@@ -823,13 +961,13 @@ class CarLauncherActivity : AppCompatActivity() {
     private fun updateVersionLabels() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            val versionName = info.versionName ?: "2.3.0"
+            val versionName = info.versionName ?: "2.4.0"
             val buildCode = PackageInfoCompat.getLongVersionCode(info)
             tvLauncherVersion.text = "v$versionName"
             tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
         } catch (_: Exception) {
-            tvLauncherVersion.text = "v2.3.0"
-            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.3.0"
+            tvLauncherVersion.text = "v2.4.0"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.4.0"
         }
     }
 

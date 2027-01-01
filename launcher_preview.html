@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="tesla" data-mode="night" data-ratio="8-3" data-speedtrap-layout="horizontal">
+<html lang="zh-Hant" data-theme="tesla" data-mode="night" data-ratio="8-3" data-speedtrap-layout="horizontal" data-wp-fit="contain">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -456,15 +456,36 @@
       max-width: 1120px;
     }
 
-    .car-wallpaper {
+    .car-wallpaper-blur {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      filter: blur(26px) saturate(1.2);
+      transform: scale(1.1);
       opacity: var(--wallpaper-opacity);
       pointer-events: none;
       z-index: 0;
+    }
+
+    html[data-wp-fit="cover"] .car-wallpaper-blur {
+      display: none;
+    }
+
+    .car-wallpaper {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      opacity: var(--wallpaper-opacity);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html[data-wp-fit="cover"] .car-wallpaper {
+      object-fit: cover;
     }
 
     .native-split-pane,
@@ -1502,6 +1523,11 @@
           <button class="seg-btn" type="button" data-set-wallpaper="4" aria-pressed="false">鯨鯊大水槽</button>
         </div>
 
+        <div class="segmented-group" role="group" aria-label="桌布顯示">
+          <button class="seg-btn" type="button" data-set-wp-fit="contain" aria-pressed="true">完整不裁切</button>
+          <button class="seg-btn" type="button" data-set-wp-fit="cover" aria-pressed="false">滿版填滿</button>
+        </div>
+
         <div class="slider-group" role="group" aria-label="背景與卡片透明度">
           <label class="slider-control" for="range-bg-alpha">
             <span>背景</span>
@@ -1521,6 +1547,7 @@
     <main class="stage">
       <div class="bezel">
         <div class="car-screen" id="car-screen" aria-label="車機桌面模擬畫面">
+          <img class="car-wallpaper-blur" id="car-wallpaper-blur" src="CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" alt="">
           <img class="car-wallpaper" id="car-wallpaper" src="CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" alt="">
           <!-- Simulated Native SpeedTrap Split-Screen Left Pane -->
           <aside class="native-split-pane" aria-label="原生神盾分屏視窗">
@@ -1584,7 +1611,7 @@
                 </svg>
               </button>
 
-              <span class="rail-version">v2.3.0</span>
+              <span class="rail-version">v2.4.0</span>
             </div>
           </nav>
 
@@ -1913,7 +1940,7 @@
                 <span class="setting-value" id="settings-opacity-val">背景 65% · 卡片 72%</span>
               </div>
             </div>
-            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.3.0</div>
+            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.4.0</div>
           </div>
         </div>
       </div>
@@ -2059,6 +2086,7 @@
       const rangeCardAlpha = document.getElementById("range-card-alpha");
       const valCardAlpha = document.getElementById("val-card-alpha");
       const settingsOpacityVal = document.getElementById("settings-opacity-val");
+      const carWallpaperBlur = document.getElementById("car-wallpaper-blur");
       const carWallpaper = document.getElementById("car-wallpaper");
       const settingsWallpaperVal = document.getElementById("settings-wallpaper-val");
 
@@ -2074,6 +2102,7 @@
         const safeIdx = Math.max(0, Math.min(wallpapers.length - 1, Number(index)));
         const wp = wallpapers[safeIdx];
         carWallpaper.src = wp.src;
+        carWallpaperBlur.src = wp.src;
         settingsWallpaperVal.textContent = wp.name;
         setSegmentedGroup("[data-set-wallpaper]", "data-set-wallpaper", String(safeIdx));
         if (Number(rangeBgAlpha.value) === 0) {
@@ -2085,6 +2114,14 @@
       document.querySelectorAll("[data-set-wallpaper]").forEach(function (btn) {
         btn.addEventListener("click", function () {
           selectWallpaper(btn.getAttribute("data-set-wallpaper"));
+        });
+      });
+
+      document.querySelectorAll("[data-set-wp-fit]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const val = btn.getAttribute("data-set-wp-fit");
+          root.setAttribute("data-wp-fit", val);
+          setSegmentedGroup("[data-set-wp-fit]", "data-set-wp-fit", val);
         });
       });
 
