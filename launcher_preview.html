@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="tesla" data-mode="night" data-ratio="8-3" data-speedtrap-layout="horizontal" data-wp-fit="contain">
+<html lang="zh-Hant" data-theme="tesla" data-mode="night" data-ratio="8-3" data-speedtrap-layout="vertical" data-wp-fit="contain">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -511,10 +511,17 @@
 
     html[data-theme="tesla"] .clock-time,
     html[data-theme="tesla"] .clock-date,
+    html[data-theme="tesla"] .speed-value,
+    html[data-theme="tesla"] .speed-unit,
+    html[data-theme="tesla"] .gps-status,
     html[data-theme="tesla"] .status-wifi-label,
     html[data-theme="tesla"] .media-title,
     html[data-theme="tesla"] .media-artist {
       text-shadow: var(--text-shadow-img);
+    }
+
+    html[data-theme="tesla"] .pill-speedtrap {
+      background-color: rgba(var(--tile-rgb), var(--tile-opacity));
     }
 
     .slider-group {
@@ -778,25 +785,105 @@
       flex-shrink: 0;
     }
 
-    .clock-block {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin: auto 0;
-      padding: 12px 0;
+    .pill-speedtrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      background-color: var(--tile-bg);
+      border: 1px solid var(--tile-border);
+      color: var(--text-primary);
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
     }
 
-    .clock-time {
-      font-size: clamp(44px, 4.6vw, 64px);
+    .pill-speedtrap:hover {
+      background-color: var(--tile-bg-hover);
+      border-color: var(--tile-border-hover);
+    }
+
+    .pill-speedtrap svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .pill-speedtrap.is-off {
+      opacity: 0.65;
+      color: var(--text-secondary);
+    }
+
+    .pill-speedtrap.is-off svg {
+      color: var(--text-tertiary);
+    }
+
+    .speedometer-block {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      margin: auto 0;
+      padding: 12px 0;
+      min-width: 0;
+    }
+
+    .speed-main-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      line-height: 1;
+    }
+
+    .speed-value {
+      font-size: clamp(64px, 6.8vw, 96px);
       font-weight: 300;
-      line-height: 0.96;
-      letter-spacing: -0.035em;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
       color: var(--text-primary);
     }
 
+    .speed-unit {
+      font-size: clamp(14px, 1.3vw, 18px);
+      font-weight: 400;
+      color: var(--text-secondary);
+      padding-bottom: clamp(8px, 0.9vw, 13px);
+    }
+
+    .gps-status {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .clock-compact-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 18px;
+      min-width: 0;
+    }
+
+    .clock-time {
+      font-size: clamp(20px, 1.8vw, 24px);
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
     .clock-date {
-      font-size: clamp(13px, 1.05vw, 15px);
+      font-size: clamp(12.5px, 1vw, 14px);
       font-weight: 400;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -1510,9 +1597,11 @@
           <button class="seg-btn" type="button" data-set-ratio="16-9" aria-pressed="false">1280×720 (16:9)</button>
         </div>
 
-        <div class="segmented-group" role="group" aria-label="原生神盾顯示模式">
-          <button class="seg-btn" type="button" data-set-st-layout="horizontal" aria-pressed="true">水平並列分屏</button>
-          <button class="seg-btn" type="button" data-set-st-layout="vertical" aria-pressed="false">獨立顯示</button>
+        <div class="segmented-group" role="group" aria-label="模擬車速">
+          <button class="seg-btn" type="button" data-set-speed="0" aria-pressed="true">0 km/h</button>
+          <button class="seg-btn" type="button" data-set-speed="52" aria-pressed="false">52</button>
+          <button class="seg-btn" type="button" data-set-speed="88" aria-pressed="false">88</button>
+          <button class="seg-btn" type="button" data-set-speed="112" aria-pressed="false">112</button>
         </div>
 
         <div class="segmented-group" role="group" aria-label="切換背景桌布">
@@ -1611,7 +1700,7 @@
                 </svg>
               </button>
 
-              <span class="rail-version">v2.4.0</span>
+              <span class="rail-version">v2.5.0</span>
             </div>
           </nav>
 
@@ -1619,7 +1708,7 @@
           <div class="launcher-body">
             <!-- Left Hero Column -->
             <section class="hero-column" aria-label="時間與媒體資訊">
-              <!-- Top Status Row -->
+              <!-- Top Status Row: Wi-Fi + Compact Native SpeedTrap Pill -->
               <div class="status-row">
                 <div class="status-wifi" id="status-wifi">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1629,40 +1718,27 @@
                   </svg>
                   <span class="status-wifi-label" id="status-wifi-text">手機熱點</span>
                 </div>
-              </div>
 
-              <!-- Balanced Clock Block -->
-              <div class="clock-block">
-                <div class="clock-time" id="clock-time">11:52</div>
-                <div class="clock-date" id="clock-date">12月28日 星期一</div>
-              </div>
-
-              <!-- Compact Native SpeedTrap Control Card -->
-              <div class="speedtrap-card" id="card-speedtrap" aria-label="原生神盾測速控制">
-                <div class="speedtrap-top-bar">
-                  <div class="speedtrap-title-wrap">
-                    <svg class="speedtrap-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <path d="M12 3 4.5 6.2v5.4c0 5 3.2 8.7 7.5 10.4 4.3-1.7 7.5-5.4 7.5-10.4V6.2L12 3Z" />
-                      <path d="m9.5 12.2 1.8 1.8 3.5-3.6" />
-                    </svg>
-                    <span class="speedtrap-title">原生神盾測速</span>
-                  </div>
-
-                  <div class="speedtrap-top-actions">
-                    <button class="speedtrap-layout-btn" type="button" id="btn-card-layout-toggle" title="切換水平並列分屏 / 獨立顯示" aria-label="切換水平並列分屏或獨立顯示">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="3" y="4.5" width="18" height="15" rx="2" />
-                        <path d="M12 4.5v15" />
-                      </svg>
-                    </button>
-                    <button class="speedtrap-primary-btn" type="button" id="toggle-speedtrap" aria-pressed="true">ON</button>
-                  </div>
-                </div>
-
-                <button class="native-launch-box" type="button" id="btn-launch-native">
-                  <span class="native-launch-title" id="native-launch-title">開啟原生神盾畫面</span>
-                  <span class="speedtrap-status" id="speedtrap-status">模式：水平並列分屏（左半原生神盾）</span>
+                <button class="pill-speedtrap" type="button" id="pill-speedtrap" title="點擊開啟原生神盾；右鍵切換 ON/OFF">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 3 4.5 6.2v5.4c0 5 3.2 8.7 7.5 10.4 4.3-1.7 7.5-5.4 7.5-10.4V6.2L12 3Z" />
+                    <path d="m9.5 12.2 1.8 1.8 3.5-3.6" />
+                  </svg>
+                  <span id="pill-speedtrap-text">神盾 ON</span>
                 </button>
+              </div>
+
+              <!-- Frameless Tesla GPS Speedometer + Compact Clock -->
+              <div class="speedometer-block" aria-label="GPS 即時車速與時間">
+                <div class="speed-main-row">
+                  <span class="speed-value" id="speed-value">0</span>
+                  <span class="speed-unit">km/h</span>
+                </div>
+                <div class="gps-status" id="gps-status">GPS 即時車速</div>
+                <div class="clock-compact-row">
+                  <span class="clock-time" id="clock-time">11:52</span>
+                  <span class="clock-date" id="clock-date">1月1日 星期五</span>
+                </div>
               </div>
 
               <div class="media-strip" aria-label="音樂播放控制">
@@ -1940,7 +2016,7 @@
                 <span class="setting-value" id="settings-opacity-val">背景 65% · 卡片 72%</span>
               </div>
             </div>
-            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.4.0</div>
+            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.5.0</div>
           </div>
         </div>
       </div>
@@ -2053,12 +2129,10 @@
       const settingsLayoutVal = document.getElementById("settings-layout-val");
       const ratioLabel = document.getElementById("ratio-label");
 
-      const cardSpeedTrap = document.getElementById("card-speedtrap");
-      const btnLaunchNative = document.getElementById("btn-launch-native");
-      const nativeLaunchTitle = document.getElementById("native-launch-title");
-      const toggleSpeedTrap = document.getElementById("toggle-speedtrap");
-      const btnCardLayoutToggle = document.getElementById("btn-card-layout-toggle");
-      const speedTrapStatusEl = document.getElementById("speedtrap-status");
+      const speedValueEl = document.getElementById("speed-value");
+      const gpsStatusEl = document.getElementById("gps-status");
+      const pillSpeedTrap = document.getElementById("pill-speedtrap");
+      const pillSpeedTrapText = document.getElementById("pill-speedtrap-text");
 
       const statusWifiEl = document.getElementById("status-wifi");
       const statusWifiText = document.getElementById("status-wifi-text");
@@ -2192,54 +2266,43 @@
         });
       });
 
-      function setSpeedTrapLayout(mode) {
-        root.setAttribute("data-speedtrap-layout", mode);
-        setSegmentedGroup("[data-set-st-layout]", "data-set-st-layout", mode);
-        settingsLayoutVal.textContent = mode === "horizontal" ? "水平並列分屏" : "獨立顯示";
-        renderSpeedTrap();
-      }
-
-      document.querySelectorAll("[data-set-st-layout]").forEach(function (btn) {
+      document.querySelectorAll("[data-set-speed]").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          setSpeedTrapLayout(btn.getAttribute("data-set-st-layout"));
+          const val = btn.getAttribute("data-set-speed");
+          speedValueEl.textContent = val;
+          gpsStatusEl.textContent = Number(val) > 0 ? "GPS 即時車速 · 行駛中" : "GPS 即時車速";
+          setSegmentedGroup("[data-set-speed]", "data-set-speed", val);
         });
       });
 
-      btnCardLayoutToggle.addEventListener("click", function () {
-        const cur = root.getAttribute("data-speedtrap-layout") || "horizontal";
-        setSpeedTrapLayout(cur === "horizontal" ? "vertical" : "horizontal");
-      });
-
-      /* Native SpeedTrap Control Card */
+      /* Compact Native SpeedTrap Pill */
       function renderSpeedTrap() {
-        const isSplit = (root.getAttribute("data-speedtrap-layout") || "horizontal") === "horizontal";
-        toggleSpeedTrap.setAttribute("aria-pressed", String(speedTrapEnabled));
-        cardSpeedTrap.classList.toggle("is-off", !speedTrapEnabled);
-
+        pillSpeedTrap.classList.toggle("is-off", !speedTrapEnabled);
         if (!speedTrapEnabled) {
-          nativeLaunchTitle.textContent = "原生神盾已關閉";
-          speedTrapStatusEl.textContent = "點擊右上角 ON 啟用並開啟原生神盾";
-          toggleSpeedTrap.textContent = "OFF";
+          pillSpeedTrapText.textContent = "神盾 OFF";
           settingsSpeedTrapVal.textContent = "已停用";
           settingsSpeedTrapVal.classList.add("setting-value--muted");
+          settingsLayoutVal.textContent = "獨立開啟";
         } else {
-          nativeLaunchTitle.textContent = "開啟原生神盾畫面";
-          speedTrapStatusEl.textContent = isSplit
-            ? "模式：水平並列分屏（左半原生神盾）"
-            : "模式：獨立顯示（不並列）";
-          toggleSpeedTrap.textContent = "ON";
-          settingsSpeedTrapVal.textContent = "已啟用 · 使用原生神盾 App";
+          pillSpeedTrapText.textContent = "神盾 ON";
+          settingsSpeedTrapVal.textContent = "已啟用 · 背景語音播報";
           settingsSpeedTrapVal.classList.remove("setting-value--muted");
+          settingsLayoutVal.textContent = "獨立開啟";
         }
       }
 
-      toggleSpeedTrap.addEventListener("click", function () {
-        speedTrapEnabled = !speedTrapEnabled;
-        renderSpeedTrap();
+      pillSpeedTrap.addEventListener("click", function () {
+        if (!speedTrapEnabled) {
+          speedTrapEnabled = true;
+          renderSpeedTrap();
+        }
+        openLaunch("speedtrap");
       });
 
-      btnLaunchNative.addEventListener("click", function () {
-        openLaunch("speedtrap");
+      pillSpeedTrap.addEventListener("contextmenu", function (e) {
+        e.preventDefault();
+        speedTrapEnabled = !speedTrapEnabled;
+        renderSpeedTrap();
       });
 
       /* Wi-Fi Live Toggle */

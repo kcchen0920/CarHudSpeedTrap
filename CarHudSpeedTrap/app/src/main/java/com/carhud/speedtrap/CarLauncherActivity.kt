@@ -1,9 +1,11 @@
 package com.carhud.speedtrap
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -36,6 +38,8 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,6 +55,7 @@ class CarLauncherActivity : AppCompatActivity() {
         private const val KEY_CARD_ALPHA = "launcher_card_alpha"
         private const val KEY_WALLPAPER_INDEX = "launcher_wallpaper_index"
         private const val KEY_WALLPAPER_FIT_CENTER = "launcher_wallpaper_fit_center"
+        private const val REQ_LOCATION_PERM = 4001
         private val WALLPAPER_RES_IDS = intArrayOf(
             R.drawable.bg_launcher_wallpaper,
             R.drawable.bg_wallpaper_2027_corgi,
@@ -78,6 +83,7 @@ class CarLauncherActivity : AppCompatActivity() {
     private var cardAlphaPercent = 72
     private var wallpaperIndex = 0
     private var isWallpaperFitCenter = true
+    private var hasRequestedLocationOnce = false
     private var currentWallpaperBitmap: Bitmap? = null
     private var currentBlurBitmap: Bitmap? = null
     private var cachedApps: List<LaunchableApp> = emptyList()
@@ -108,14 +114,13 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvClockTime: TextView
     private lateinit var tvClockDate: TextView
 
-    private lateinit var cardSpeedTrap: LinearLayout
-    private lateinit var ivSpeedTrapIcon: ImageView
-    private lateinit var tvSpeedTrapTitle: TextView
-    private lateinit var btnSwitchSpeedTrapLayout: ImageButton
-    private lateinit var btnToggleSpeedTrap: Button
-    private lateinit var btnLaunchNativeSpeedTrap: LinearLayout
-    private lateinit var tvLaunchNativeTitle: TextView
-    private lateinit var tvSpeedTrapStatus: TextView
+    private lateinit var pillSpeedTrap: LinearLayout
+    private lateinit var ivPillSpeedTrap: ImageView
+    private lateinit var tvPillSpeedTrap: TextView
+    private lateinit var boxSpeedometer: LinearLayout
+    private lateinit var tvSpeedValue: TextView
+    private lateinit var tvSpeedUnit: TextView
+    private lateinit var tvGpsStatus: TextView
 
     private lateinit var tvMediaLabel: TextView
     private lateinit var tvMediaSub: TextView
@@ -216,6 +221,15 @@ class CarLauncherActivity : AppCompatActivity() {
         }
     }
 
+    private val gpsSpeedListener: (Int, String) -> Unit = { speed, _ ->
+        runOnUiThread {
+            if (!isFinishing && !isDestroyed) {
+                tvSpeedValue.text = speed.toString()
+                updateGpsStatusLabel()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_car_launcher)
@@ -225,7 +239,7 @@ class CarLauncherActivity : AppCompatActivity() {
         val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         isDayMode = prefs.getBoolean(KEY_DAY_MODE, false)
         isSpeedTrapEnabled = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
-        isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, true)
+        isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, false)
         bgAlphaPercent = prefs.getInt(KEY_BG_ALPHA, 65).coerceIn(0, 100)
         cardAlphaPercent = prefs.getInt(KEY_CARD_ALPHA, 72).coerceIn(20, 100)
         wallpaperIndex = prefs.getInt(KEY_WALLPAPER_INDEX, 0).coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
@@ -233,10 +247,9 @@ class CarLauncherActivity : AppCompatActivity() {
         seekBgAlpha.progress = bgAlphaPercent
         seekCardAlpha.progress = cardAlphaPercent - 20
 
-        // 徹底停用舊版 CARHUD 懸浮球與自算 GPS，改用原生神盾測速照相顯示
+        // 停用舊版 CARHUD 懸浮球，僅使用無框純 GPS 時速顯示，測速照相由原生神盾背景播報
         prefs.edit().putBoolean(BootReceiver.KEY_AUTO_START_HUD, false).apply()
         stopService(Intent(this, TopHudOverlayService::class.java))
-        GpsSpeedManager.stopListening()
 
         setupListeners()
         applyTheme()
@@ -278,14 +291,13 @@ class CarLauncherActivity : AppCompatActivity() {
         tvClockTime = findViewById(R.id.tv_clock_time)
         tvClockDate = findViewById(R.id.tv_clock_date)
 
-        cardSpeedTrap = findViewById(R.id.card_speedtrap)
-        ivSpeedTrapIcon = findViewById(R.id.iv_speedtrap_icon)
-        tvSpeedTrapTitle = findViewById(R.id.tv_speedtrap_title)
-        btnSwitchSpeedTrapLayout = findViewById(R.id.btn_switch_speedtrap_layout)
-        btnToggleSpeedTrap = findViewById(R.id.btn_toggle_speedtrap)
-        btnLaunchNativeSpeedTrap = findViewById(R.id.btn_launch_native_speedtrap)
-        tvLaunchNativeTitle = findViewById(R.id.tv_launch_native_title)
-        tvSpeedTrapStatus = findViewById(R.id.tv_speedtrap_status)
+        pillSpeedTrap = findViewById(R.id.pill_speedtrap)
+        ivPillSpeedTrap = findViewById(R.id.iv_pill_speedtrap)
+        tvPillSpeedTrap = findViewById(R.id.tv_pill_speedtrap)
+        boxSpeedometer = findViewById(R.id.box_speedometer)
+        tvSpeedValue = findViewById(R.id.tv_speed_value)
+        tvSpeedUnit = findViewById(R.id.tv_speed_unit)
+        tvGpsStatus = findViewById(R.id.tv_gps_status)
 
         tvMediaLabel = findViewById(R.id.tv_media_label)
         tvMediaSub = findViewById(R.id.tv_media_sub)
@@ -411,13 +423,27 @@ class CarLauncherActivity : AppCompatActivity() {
         railDrawer.setOnClickListener { toggleOverlay(overlayDrawer) }
         railSettings.setOnClickListener { toggleOverlay(overlaySettings) }
 
-        // Native SpeedTrap Control Card
-        btnToggleSpeedTrap.setOnClickListener { toggleSpeedTrapModule() }
-        btnSwitchSpeedTrapLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
-        btnLaunchNativeSpeedTrap.setOnClickListener { onLaunchNativeSpeedTrapClicked() }
-        btnLaunchNativeSpeedTrap.setOnLongClickListener {
-            showBindNativeSpeedTrapDialog()
+        // Compact Native SpeedTrap Pill (tap = open native SpeedTrap, long-press = toggle ON/OFF)
+        pillSpeedTrap.setOnClickListener { onLaunchNativeSpeedTrapClicked() }
+        pillSpeedTrap.setOnLongClickListener {
+            toggleSpeedTrapModule()
             true
+        }
+
+        // Frameless GPS Speedometer (tap = request permission or refresh GPS signal info)
+        boxSpeedometer.setOnClickListener {
+            if (!hasLocationPermission()) {
+                hasRequestedLocationOnce = true
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    REQ_LOCATION_PERM
+                )
+            } else {
+                GpsSpeedManager.startListening(this)
+                Toast.makeText(this, "GPS 來源：${GpsSpeedManager.lastSpeedSource}", Toast.LENGTH_SHORT).show()
+                updateGpsStatusLabel()
+            }
         }
 
         // Media strip controls
@@ -481,6 +507,10 @@ class CarLauncherActivity : AppCompatActivity() {
             card.setOnClickListener { selectWallpaper(index, showToast = true) }
         }
         btnSetToggleLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
+        btnSetToggleLayout.setOnLongClickListener {
+            showBindNativeSpeedTrapDialog()
+            true
+        }
 
         seekBgAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
@@ -575,6 +605,7 @@ class CarLauncherActivity : AppCompatActivity() {
             registerReceiver(wifiReceiver, filter)
         }
         handler.post(clockTicker)
+        startGpsSpeedIfPermitted(requestIfMissing = !hasRequestedLocationOnce)
     }
 
     override fun onResume() {
@@ -582,7 +613,9 @@ class CarLauncherActivity : AppCompatActivity() {
         enableImmersiveMode()
         val prefs = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         isSpeedTrapEnabled = prefs.getBoolean(BootReceiver.KEY_AUTO_START_SPEEDTRAP, true)
-        isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, true)
+        isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, false)
+        tvSpeedValue.text = GpsSpeedManager.currentGpsSpeed.toString()
+        updateGpsStatusLabel()
         refreshTileSubtitles()
         updateWifiUi()
         updateNativeSpeedTrapUi()
@@ -593,9 +626,60 @@ class CarLauncherActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         handler.removeCallbacks(clockTicker)
+        GpsSpeedManager.removeSpeedListener(gpsSpeedListener)
+        GpsSpeedManager.stopListening()
         try {
             unregisterReceiver(wifiReceiver)
         } catch (_: Exception) {
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQ_LOCATION_PERM) {
+            if (hasLocationPermission()) {
+                startGpsSpeedIfPermitted(requestIfMissing = false)
+            } else {
+                updateGpsStatusLabel()
+                Toast.makeText(this, "未授權定位權限，點選時速數字可重新授權", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun hasLocationPermission(): Boolean {
+        val fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        val coarse = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
+        return fine || coarse
+    }
+
+    private fun startGpsSpeedIfPermitted(requestIfMissing: Boolean) {
+        if (hasLocationPermission()) {
+            GpsSpeedManager.addSpeedListener(gpsSpeedListener)
+            GpsSpeedManager.startListening(this)
+            tvSpeedValue.text = GpsSpeedManager.currentGpsSpeed.toString()
+            updateGpsStatusLabel()
+        } else {
+            updateGpsStatusLabel()
+            if (requestIfMissing) {
+                hasRequestedLocationOnce = true
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                    REQ_LOCATION_PERM
+                )
+            }
+        }
+    }
+
+    private fun updateGpsStatusLabel() {
+        tvGpsStatus.text = when {
+            !hasLocationPermission() -> "點選此處授權 GPS 定位"
+            GpsSpeedManager.isGpsActive -> "GPS 即時車速"
+            else -> "等待 GPS 定位訊號…"
         }
     }
 
@@ -708,12 +792,22 @@ class CarLauncherActivity : AppCompatActivity() {
         railMusic.imageTintList = secondaryTint
         railTheme.imageTintList = secondaryTint
 
+        val shadowColor = if (isDayMode) 0xB3FFFFFF.toInt() else 0xCC000000.toInt()
+        tvSpeedValue.setTextColor(textPrimary)
+        tvSpeedValue.setShadowLayer(10f, 0f, 2f, shadowColor)
+        tvSpeedUnit.setTextColor(textSecondary)
+        tvSpeedUnit.setShadowLayer(6f, 0f, 1f, shadowColor)
+        tvGpsStatus.setTextColor(textSecondary)
+        tvGpsStatus.setShadowLayer(6f, 0f, 1f, shadowColor)
         tvClockTime.setTextColor(textPrimary)
+        tvClockTime.setShadowLayer(6f, 0f, 1f, shadowColor)
         tvClockDate.setTextColor(textSecondary)
-        btnLaunchNativeSpeedTrap.setBackgroundResource(subtleBg)
-        btnSwitchSpeedTrapLayout.imageTintList = secondaryTint
+        tvClockDate.setShadowLayer(6f, 0f, 1f, shadowColor)
+        tvStatusWifi.setShadowLayer(6f, 0f, 1f, shadowColor)
         tvMediaLabel.setTextColor(textPrimary)
+        tvMediaLabel.setShadowLayer(6f, 0f, 1f, shadowColor)
         tvMediaSub.setTextColor(textSecondary)
+        tvMediaSub.setShadowLayer(6f, 0f, 1f, shadowColor)
         btnMediaPrev.imageTintList = primaryTint
         btnMediaNext.imageTintList = primaryTint
         btnMediaPlay.setBackgroundResource(playBg)
@@ -944,7 +1038,7 @@ class CarLauncherActivity : AppCompatActivity() {
 
         val cardAlphaByte = (cardAlphaPercent * 255 / 100).coerceIn(51, 255)
         listOf<View>(
-            tileAa, tileMap, tileWifi, tileYoutube, tileMusic, tileFacebook, cardSpeedTrap
+            tileAa, tileMap, tileWifi, tileYoutube, tileMusic, tileFacebook, pillSpeedTrap
         ).forEach { view ->
             view.background?.mutate()?.alpha = cardAlphaByte
         }
@@ -961,13 +1055,13 @@ class CarLauncherActivity : AppCompatActivity() {
     private fun updateVersionLabels() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            val versionName = info.versionName ?: "2.4.0"
+            val versionName = info.versionName ?: "2.5.0"
             val buildCode = PackageInfoCompat.getLongVersionCode(info)
             tvLauncherVersion.text = "v$versionName"
             tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
         } catch (_: Exception) {
-            tvLauncherVersion.text = "v2.4.0"
-            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.4.0"
+            tvLauncherVersion.text = "v2.5.0"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.5.0"
         }
     }
 
@@ -1025,7 +1119,6 @@ class CarLauncherActivity : AppCompatActivity() {
             .apply()
 
         stopService(Intent(this, TopHudOverlayService::class.java))
-        GpsSpeedManager.stopListening()
 
         if (isSpeedTrapEnabled) {
             NativeSpeedTrapLauncher.launchNativeSpeedTrap(this, isSpeedTrapHorizontal)
@@ -1054,52 +1147,25 @@ class CarLauncherActivity : AppCompatActivity() {
         val textSecondary = if (isDayMode) 0xFF5B6472.toInt() else 0xFF98A2B3.toInt()
         val textTertiary = if (isDayMode) 0xFF848E9C.toInt() else 0xFF667085.toInt()
         val accent = if (isDayMode) 0xFF2D3A4F.toInt() else 0xFFDCE4F2.toInt()
-        val accentText = if (isDayMode) 0xFFFFFFFF.toInt() else 0xFF111317.toInt()
-
-        cardSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night)
 
         tvSetLayoutSub.text = if (isSpeedTrapHorizontal) {
-            "目前：水平並列分屏（左半原生神盾）"
+            "目前：水平並列分屏（長按可指定神盾 App）"
         } else {
-            "目前：獨立顯示（不並列）"
+            "目前：獨立開啟原生神盾（長按可指定神盾 App）"
         }
 
+        pillSpeedTrap.setBackgroundResource(if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night)
+        pillSpeedTrap.background?.mutate()?.alpha = (cardAlphaPercent * 255 / 100).coerceIn(51, 255)
         if (!isSpeedTrapEnabled) {
-            cardSpeedTrap.alpha = 0.72f
-            ivSpeedTrapIcon.imageTintList = ColorStateList.valueOf(textTertiary)
-            tvSpeedTrapTitle.setTextColor(textSecondary)
-            tvLaunchNativeTitle.setTextColor(textSecondary)
-            tvLaunchNativeTitle.text = "原生神盾已關閉"
-            tvSpeedTrapStatus.setTextColor(textTertiary)
-            tvSpeedTrapStatus.text = "點擊右上角 ON 啟用並開啟原生神盾"
-
-            btnToggleSpeedTrap.setBackgroundResource(
-                if (isDayMode) R.drawable.bg_tesla_btn_off_day else R.drawable.bg_tesla_btn_off_night
-            )
-            btnToggleSpeedTrap.setTextColor(textPrimary)
-            btnToggleSpeedTrap.text = "OFF"
+            pillSpeedTrap.alpha = 0.65f
+            ivPillSpeedTrap.imageTintList = ColorStateList.valueOf(textTertiary)
+            tvPillSpeedTrap.setTextColor(textSecondary)
+            tvPillSpeedTrap.text = "神盾 OFF"
         } else {
-            cardSpeedTrap.alpha = 1f
-            ivSpeedTrapIcon.imageTintList = ColorStateList.valueOf(accent)
-            tvSpeedTrapTitle.setTextColor(textPrimary)
-            tvLaunchNativeTitle.setTextColor(textPrimary)
-            tvLaunchNativeTitle.text = "開啟原生神盾畫面"
-            tvSpeedTrapStatus.setTextColor(textSecondary)
-            tvSpeedTrapStatus.text = if (isSpeedTrapHorizontal) {
-                if (SplitScreenAccessibilityService.isEnabled(this)) {
-                    "模式：水平並列分屏（左半原生神盾）"
-                } else {
-                    "水平並列 · 可於設定開啟分屏輔助"
-                }
-            } else {
-                "模式：獨立顯示（不並列）"
-            }
-
-            btnToggleSpeedTrap.setBackgroundResource(
-                if (isDayMode) R.drawable.bg_tesla_btn_primary_day else R.drawable.bg_tesla_btn_primary_night
-            )
-            btnToggleSpeedTrap.setTextColor(accentText)
-            btnToggleSpeedTrap.text = "ON"
+            pillSpeedTrap.alpha = 1f
+            ivPillSpeedTrap.imageTintList = ColorStateList.valueOf(accent)
+            tvPillSpeedTrap.setTextColor(textPrimary)
+            tvPillSpeedTrap.text = "神盾 ON"
         }
     }
 
