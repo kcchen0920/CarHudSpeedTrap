@@ -37,11 +37,16 @@ if (Test-Path -LiteralPath $apkOutput) {
     # 自動同步至 Google 雲端硬碟 (G:\我的雲端硬碟\車用 & D:\文件\car)
     # 規則：將舊版 APK 移至獨立 backup 資料夾歸檔，根目錄僅保留單一最新 APK
     $cloudDirs = @(
-        (Join-Path "G:\" "我的雲端硬碟\車用"),
-        (Join-Path "D:\" "文件\car")
+        "G:\我的雲端硬碟\車用",
+        "D:\文件\car"
     )
     foreach ($cDir in $cloudDirs) {
         try {
+            $driveRoot = [System.IO.Path]::GetPathRoot($cDir)
+            if (-not (Test-Path -LiteralPath $driveRoot)) {
+                Write-Host "Skip sync: drive $driveRoot is not mounted ($cDir)" -ForegroundColor Yellow
+                continue
+            }
             if (-not (Test-Path -LiteralPath $cDir)) { 
                 New-Item -ItemType Directory -Path $cDir -Force -ErrorAction SilentlyContinue | Out-Null
             }

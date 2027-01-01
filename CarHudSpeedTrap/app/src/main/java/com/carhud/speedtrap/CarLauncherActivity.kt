@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
+import android.graphics.Typeface
 import android.net.wifi.WifiInfo
 import android.net.wifi.WifiManager
 import android.os.Build
@@ -46,6 +47,21 @@ class CarLauncherActivity : AppCompatActivity() {
         private const val KEY_SPEEDTRAP_HORIZONTAL = "launcher_speedtrap_horizontal"
         private const val KEY_BG_ALPHA = "launcher_bg_alpha"
         private const val KEY_CARD_ALPHA = "launcher_card_alpha"
+        private const val KEY_WALLPAPER_INDEX = "launcher_wallpaper_index"
+        private val WALLPAPER_RES_IDS = intArrayOf(
+            R.drawable.bg_launcher_wallpaper,
+            R.drawable.bg_wallpaper_2027_corgi,
+            R.drawable.bg_wallpaper_lake_sunset,
+            R.drawable.bg_wallpaper_neopark_sketch,
+            R.drawable.bg_wallpaper_whale_shark
+        )
+        private val WALLPAPER_NAMES = arrayOf(
+            "全家水族館",
+            "2027 柯基煙火",
+            "夕陽湖畔",
+            "沖繩手繪",
+            "鯨鯊大水槽"
+        )
     }
 
     private val handler = Handler(Looper.getMainLooper())
@@ -57,6 +73,7 @@ class CarLauncherActivity : AppCompatActivity() {
     private var isSpeedTrapHorizontal = true
     private var bgAlphaPercent = 65
     private var cardAlphaPercent = 72
+    private var wallpaperIndex = 0
     private var cachedApps: List<LaunchableApp> = emptyList()
     private var drawerAdapter: AppDrawerAdapter? = null
 
@@ -148,6 +165,11 @@ class CarLauncherActivity : AppCompatActivity() {
     private lateinit var tvSetThemeLabel: TextView
     private lateinit var tvSetThemeSub: TextView
     private lateinit var btnSetToggleTheme: Button
+    private lateinit var tvSetWallpaperLabel: TextView
+    private lateinit var tvSetWallpaperVal: TextView
+    private lateinit var btnNextWallpaper: Button
+    private lateinit var wallpaperCards: List<LinearLayout>
+    private lateinit var wallpaperLabels: List<TextView>
     private lateinit var tvSetBgAlphaLabel: TextView
     private lateinit var tvSetBgAlphaVal: TextView
     private lateinit var seekBgAlpha: SeekBar
@@ -197,6 +219,7 @@ class CarLauncherActivity : AppCompatActivity() {
         isSpeedTrapHorizontal = prefs.getBoolean(KEY_SPEEDTRAP_HORIZONTAL, true)
         bgAlphaPercent = prefs.getInt(KEY_BG_ALPHA, 65).coerceIn(0, 100)
         cardAlphaPercent = prefs.getInt(KEY_CARD_ALPHA, 72).coerceIn(20, 100)
+        wallpaperIndex = prefs.getInt(KEY_WALLPAPER_INDEX, 0).coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
         seekBgAlpha.progress = bgAlphaPercent
         seekCardAlpha.progress = cardAlphaPercent - 20
 
@@ -307,6 +330,23 @@ class CarLauncherActivity : AppCompatActivity() {
         tvSetThemeLabel = findViewById(R.id.tv_set_theme_label)
         tvSetThemeSub = findViewById(R.id.tv_set_theme_sub)
         btnSetToggleTheme = findViewById(R.id.btn_set_toggle_theme)
+        tvSetWallpaperLabel = findViewById(R.id.tv_set_wallpaper_label)
+        tvSetWallpaperVal = findViewById(R.id.tv_set_wallpaper_val)
+        btnNextWallpaper = findViewById(R.id.btn_next_wallpaper)
+        wallpaperCards = listOf(
+            findViewById(R.id.card_wp_0),
+            findViewById(R.id.card_wp_1),
+            findViewById(R.id.card_wp_2),
+            findViewById(R.id.card_wp_3),
+            findViewById(R.id.card_wp_4)
+        )
+        wallpaperLabels = listOf(
+            findViewById(R.id.tv_wp_name_0),
+            findViewById(R.id.tv_wp_name_1),
+            findViewById(R.id.tv_wp_name_2),
+            findViewById(R.id.tv_wp_name_3),
+            findViewById(R.id.tv_wp_name_4)
+        )
         tvSetBgAlphaLabel = findViewById(R.id.tv_set_bg_alpha_label)
         tvSetBgAlphaVal = findViewById(R.id.tv_set_bg_alpha_val)
         seekBgAlpha = findViewById(R.id.seek_bg_alpha)
@@ -344,6 +384,10 @@ class CarLauncherActivity : AppCompatActivity() {
         railMusic.setOnClickListener { LauncherAppHelper.launchSlot(this, LauncherAppHelper.SLOT_MUSIC) }
 
         railTheme.setOnClickListener { toggleDayNightMode() }
+        railTheme.setOnLongClickListener {
+            selectWallpaper((wallpaperIndex + 1) % WALLPAPER_RES_IDS.size, showToast = true)
+            true
+        }
         railDrawer.setOnClickListener { toggleOverlay(overlayDrawer) }
         railSettings.setOnClickListener { toggleOverlay(overlaySettings) }
 
@@ -397,6 +441,12 @@ class CarLauncherActivity : AppCompatActivity() {
 
         // Settings overlay controls
         btnSetToggleTheme.setOnClickListener { toggleDayNightMode() }
+        btnNextWallpaper.setOnClickListener {
+            selectWallpaper((wallpaperIndex + 1) % WALLPAPER_RES_IDS.size, showToast = true)
+        }
+        wallpaperCards.forEachIndexed { index, card ->
+            card.setOnClickListener { selectWallpaper(index, showToast = true) }
+        }
         btnSetToggleLayout.setOnClickListener { toggleSpeedTrapLayoutMode() }
 
         seekBgAlpha.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
@@ -699,7 +749,53 @@ class CarLauncherActivity : AppCompatActivity() {
 
         window.statusBarColor = Color.TRANSPARENT
         window.navigationBarColor = Color.TRANSPARENT
+        applyWallpaperSelection()
         applyWallpaperAndCardOpacity()
+    }
+
+    private fun selectWallpaper(index: Int, showToast: Boolean) {
+        wallpaperIndex = index.coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
+        val editor = getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putInt(KEY_WALLPAPER_INDEX, wallpaperIndex)
+
+        if (bgAlphaPercent == 0) {
+            bgAlphaPercent = 65
+            seekBgAlpha.progress = 65
+            editor.putInt(KEY_BG_ALPHA, bgAlphaPercent)
+        }
+        editor.apply()
+
+        applyWallpaperSelection()
+        applyWallpaperAndCardOpacity()
+        if (showToast) {
+            Toast.makeText(this, "已切換桌布：${WALLPAPER_NAMES[wallpaperIndex]}", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun applyWallpaperSelection() {
+        val safeIdx = wallpaperIndex.coerceIn(0, WALLPAPER_RES_IDS.lastIndex)
+        ivLauncherWallpaper.setImageResource(WALLPAPER_RES_IDS[safeIdx])
+
+        val textPrimary = if (isDayMode) 0xFF111317.toInt() else 0xFFF2F5FA.toInt()
+        val textSecondary = if (isDayMode) 0xFF5B6472.toInt() else 0xFF98A2B3.toInt()
+        val accent = if (isDayMode) 0xFF2D3A4F.toInt() else 0xFFDCE4F2.toInt()
+        val normalCardBg = if (isDayMode) R.drawable.bg_tesla_tile_day else R.drawable.bg_tesla_tile_night
+        val selectedCardBg = if (isDayMode) R.drawable.bg_tesla_wp_selected_day else R.drawable.bg_tesla_wp_selected_night
+
+        tvSetWallpaperLabel.setTextColor(textPrimary)
+        tvSetWallpaperVal.setTextColor(textSecondary)
+        tvSetWallpaperVal.text = "目前：${WALLPAPER_NAMES[safeIdx]}"
+        btnNextWallpaper.setBackgroundResource(normalCardBg)
+        btnNextWallpaper.setTextColor(textPrimary)
+
+        wallpaperCards.forEachIndexed { index, card ->
+            val selected = index == safeIdx
+            card.setBackgroundResource(if (selected) selectedCardBg else normalCardBg)
+            val label = wallpaperLabels.getOrNull(index)
+            label?.setTextColor(if (selected) accent else textSecondary)
+            label?.setTypeface(null, if (selected) Typeface.BOLD else Typeface.NORMAL)
+        }
     }
 
     private fun applyWallpaperAndCardOpacity() {
@@ -727,13 +823,13 @@ class CarLauncherActivity : AppCompatActivity() {
     private fun updateVersionLabels() {
         try {
             val info = packageManager.getPackageInfo(packageName, 0)
-            val versionName = info.versionName ?: "2.2.0"
+            val versionName = info.versionName ?: "2.3.0"
             val buildCode = PackageInfoCompat.getLongVersionCode(info)
             tvLauncherVersion.text = "v$versionName"
             tvSettingsVersion.text = "Tesla 極簡車機桌面 · v$versionName (Build $buildCode)"
         } catch (_: Exception) {
-            tvLauncherVersion.text = "v2.2.0"
-            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.2.0"
+            tvLauncherVersion.text = "v2.3.0"
+            tvSettingsVersion.text = "Tesla 極簡車機桌面 · v2.3.0"
         }
     }
 

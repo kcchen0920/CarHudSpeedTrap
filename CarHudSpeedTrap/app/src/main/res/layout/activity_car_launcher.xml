@@ -137,7 +137,7 @@
                 android:layout_marginTop="8dp"
                 android:letterSpacing="0.02"
                 android:maxLines="1"
-                android:text="v2.2.0"
+                android:text="v2.3.0"
                 android:textColor="#667085"
                 android:textSize="10sp" />
         </LinearLayout>
@@ -1008,6 +1008,221 @@
                         android:textSize="12.5sp" />
                 </LinearLayout>
 
+                <!-- Row: Wallpaper Selector (5 Built-in Wallpapers) -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="10dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_set_wallpaper_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="桌面背景圖片"
+                            android:textColor="#F2F5FA"
+                            android:textSize="13.5sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_set_wallpaper_val"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="10dp"
+                            android:text="目前：全家水族館"
+                            android:textColor="#98A2B3"
+                            android:textSize="12.5sp" />
+
+                        <Button
+                            android:id="@+id/btn_next_wallpaper"
+                            android:layout_width="wrap_content"
+                            android:layout_height="34dp"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:minHeight="0dp"
+                            android:minWidth="0dp"
+                            android:paddingStart="14dp"
+                            android:paddingEnd="14dp"
+                            android:text="換下一張"
+                            android:textColor="#F2F5FA"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal"
+                        android:weightSum="5">
+
+                        <LinearLayout
+                            android:id="@+id/card_wp_0"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:padding="5dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="58dp"
+                                android:contentDescription="全家水族館"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/bg_launcher_wallpaper" />
+
+                            <TextView
+                                android:id="@+id/tv_wp_name_0"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:text="全家水族館"
+                                android:textColor="#98A2B3"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/card_wp_1"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:padding="5dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="58dp"
+                                android:contentDescription="2027 柯基煙火"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/bg_wallpaper_2027_corgi" />
+
+                            <TextView
+                                android:id="@+id/tv_wp_name_1"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:text="2027 柯基煙火"
+                                android:textColor="#98A2B3"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/card_wp_2"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:padding="5dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="58dp"
+                                android:contentDescription="夕陽湖畔"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/bg_wallpaper_lake_sunset" />
+
+                            <TextView
+                                android:id="@+id/tv_wp_name_2"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:text="夕陽湖畔"
+                                android:textColor="#98A2B3"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/card_wp_3"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:padding="5dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="58dp"
+                                android:contentDescription="沖繩手繪"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/bg_wallpaper_neopark_sketch" />
+
+                            <TextView
+                                android:id="@+id/tv_wp_name_3"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:text="沖繩手繪"
+                                android:textColor="#98A2B3"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/card_wp_4"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:background="@drawable/bg_tesla_tile_night"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:orientation="vertical"
+                            android:padding="5dp">
+
+                            <ImageView
+                                android:layout_width="match_parent"
+                                android:layout_height="58dp"
+                                android:contentDescription="鯨鯊大水槽"
+                                android:scaleType="centerCrop"
+                                android:src="@drawable/bg_wallpaper_whale_shark" />
+
+                            <TextView
+                                android:id="@+id/tv_wp_name_4"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="4dp"
+                                android:ellipsize="end"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:text="鯨鯊大水槽"
+                                android:textColor="#98A2B3"
+                                android:textSize="11sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
                 <!-- Row: Wallpaper & Card Opacity Sliders -->
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -1301,7 +1516,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:text="Tesla 極簡車機桌面 · v2.2.0"
+            android:text="Tesla 極簡車機桌面 · v2.3.0"
             android:textColor="#667085"
             android:textSize="12sp" />
     </LinearLayout>

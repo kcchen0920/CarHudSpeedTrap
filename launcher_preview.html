@@ -1414,80 +1414,7 @@
         padding: 18px 14px 28px;
       }
 
-      .car-wallpaper {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      opacity: var(--wallpaper-opacity);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .native-split-pane,
-    .split-divider-bar,
-    .driver-rail,
-    .launcher-body {
-      position: relative;
-      z-index: 1;
-    }
-
-    html[data-theme="tesla"] .driver-rail {
-      background-color: rgba(var(--rail-rgb), var(--tile-opacity));
-    }
-
-    html[data-theme="tesla"] .app-tile,
-    html[data-theme="tesla"] .speedtrap-card {
-      background-color: rgba(var(--tile-rgb), var(--tile-opacity));
-    }
-
-    html[data-theme="tesla"] .app-tile--featured {
-      background-color: rgba(var(--tile-featured-rgb), var(--tile-opacity));
-    }
-
-    html[data-theme="tesla"] .clock-time,
-    html[data-theme="tesla"] .clock-date,
-    html[data-theme="tesla"] .status-wifi-label,
-    html[data-theme="tesla"] .media-title,
-    html[data-theme="tesla"] .media-artist {
-      text-shadow: var(--text-shadow-img);
-    }
-
-    .slider-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 6px 12px;
-      border-radius: 12px;
-      background-color: var(--studio-surface);
-      border: 1px solid var(--studio-border);
-      font-size: 12px;
-      color: var(--studio-text-muted);
-    }
-
-    .slider-control {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
-    }
-
-    .slider-control input[type="range"] {
-      width: 82px;
-      accent-color: var(--studio-text);
-      cursor: pointer;
-    }
-
-    .slider-val {
-      min-width: 34px;
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-      color: var(--studio-text);
-      font-weight: 500;
-    }
-
-    .car-screen {
+      .car-screen {
         aspect-ratio: auto;
         min-height: 460px;
         grid-template-columns: 58px minmax(0, 1fr);
@@ -1567,6 +1494,14 @@
           <button class="seg-btn" type="button" data-set-st-layout="vertical" aria-pressed="false">獨立顯示</button>
         </div>
 
+        <div class="segmented-group" role="group" aria-label="切換背景桌布">
+          <button class="seg-btn" type="button" data-set-wallpaper="0" aria-pressed="true">全家水族館</button>
+          <button class="seg-btn" type="button" data-set-wallpaper="1" aria-pressed="false">2027 柯基煙火</button>
+          <button class="seg-btn" type="button" data-set-wallpaper="2" aria-pressed="false">夕陽湖畔</button>
+          <button class="seg-btn" type="button" data-set-wallpaper="3" aria-pressed="false">沖繩手繪</button>
+          <button class="seg-btn" type="button" data-set-wallpaper="4" aria-pressed="false">鯨鯊大水槽</button>
+        </div>
+
         <div class="slider-group" role="group" aria-label="背景與卡片透明度">
           <label class="slider-control" for="range-bg-alpha">
             <span>背景</span>
@@ -1586,7 +1521,7 @@
     <main class="stage">
       <div class="bezel">
         <div class="car-screen" id="car-screen" aria-label="車機桌面模擬畫面">
-          <img class="car-wallpaper" src="CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" alt="">
+          <img class="car-wallpaper" id="car-wallpaper" src="CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" alt="">
           <!-- Simulated Native SpeedTrap Split-Screen Left Pane -->
           <aside class="native-split-pane" aria-label="原生神盾分屏視窗">
             <span class="native-split-badge">Android 原生分屏 · 左半</span>
@@ -1649,7 +1584,7 @@
                 </svg>
               </button>
 
-              <span class="rail-version">v2.2.0</span>
+              <span class="rail-version">v2.3.0</span>
             </div>
           </nav>
 
@@ -1965,13 +1900,20 @@
               </div>
               <div class="setting-row">
                 <div>
+                  <div class="setting-label">桌面背景圖片</div>
+                  <div class="setting-sub">共 5 款內建桌布，長按左側日夜按鈕可快速輪切</div>
+                </div>
+                <span class="setting-value" id="settings-wallpaper-val">全家水族館</span>
+              </div>
+              <div class="setting-row">
+                <div>
                   <div class="setting-label">背景與卡片透明度</div>
                   <div class="setting-sub">可由實機設定內滑桿即時微調</div>
                 </div>
                 <span class="setting-value" id="settings-opacity-val">背景 65% · 卡片 72%</span>
               </div>
             </div>
-            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.2.0</div>
+            <div class="overlay-footnote">Tesla 極簡車機桌面 · v2.3.0</div>
           </div>
         </div>
       </div>
@@ -2117,6 +2059,34 @@
       const rangeCardAlpha = document.getElementById("range-card-alpha");
       const valCardAlpha = document.getElementById("val-card-alpha");
       const settingsOpacityVal = document.getElementById("settings-opacity-val");
+      const carWallpaper = document.getElementById("car-wallpaper");
+      const settingsWallpaperVal = document.getElementById("settings-wallpaper-val");
+
+      const wallpapers = [
+        { name: "全家水族館", src: "CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_launcher_wallpaper.jpg" },
+        { name: "2027 柯基煙火", src: "CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_wallpaper_2027_corgi.jpg" },
+        { name: "夕陽湖畔", src: "CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_wallpaper_lake_sunset.jpg" },
+        { name: "沖繩手繪", src: "CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_wallpaper_neopark_sketch.jpg" },
+        { name: "鯨鯊大水槽", src: "CarHudSpeedTrap/app/src/main/res/drawable-nodpi/bg_wallpaper_whale_shark.jpg" }
+      ];
+
+      function selectWallpaper(index) {
+        const safeIdx = Math.max(0, Math.min(wallpapers.length - 1, Number(index)));
+        const wp = wallpapers[safeIdx];
+        carWallpaper.src = wp.src;
+        settingsWallpaperVal.textContent = wp.name;
+        setSegmentedGroup("[data-set-wallpaper]", "data-set-wallpaper", String(safeIdx));
+        if (Number(rangeBgAlpha.value) === 0) {
+          rangeBgAlpha.value = "65";
+          updateOpacityTokens();
+        }
+      }
+
+      document.querySelectorAll("[data-set-wallpaper]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectWallpaper(btn.getAttribute("data-set-wallpaper"));
+        });
+      });
 
       function updateOpacityTokens() {
         const bgVal = Number(rangeBgAlpha.value);
